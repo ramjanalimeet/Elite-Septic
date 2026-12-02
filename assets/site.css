@@ -606,7 +606,7 @@ a.contact-tile:hover{border-color:var(--ink)}
 @media(max-width:520px){.author-note{flex-direction:column;align-items:flex-start}}
 /* mobile: get visitors to the form faster */
 @media(max-width:979px){
-  .hero--form .hero__content>.ticks{display:none}
+  .hero--mform .hero__content>.ticks{display:none}
   .hero--form .hero__rating{margin-top:16px}
   .hero--form .hero__in{gap:22px}
 }
@@ -729,3 +729,13 @@ html.dd-sheet-open{overflow:hidden}
 @media(max-width:599px){.hero .btn-row .lbl-full{display:none}.hero .btn-row .lbl-short{display:inline}}
 @media(max-width:599px){.hero .btn-row{flex-wrap:nowrap}.hero .btn-row .btn{white-space:normal;text-align:center;line-height:1.2}}
 .hero__in{grid-template-columns:minmax(0,1fr)}
+
+/* sub-pages: inline forms on desktop/tablet, simple buttons on phones */
+.mobile-only{display:none!important}
+@media(max-width:767px){
+  .desk-only{display:none!important}
+  .btn-row.mobile-only{display:flex!important}
+  .est-box.mobile-only{display:grid!important}
+  .convert__info .btn-row.mobile-only{margin:0 0 16px}
+  .convert__info .btn-row.mobile-only .btn{flex:1 1 100%}
+}

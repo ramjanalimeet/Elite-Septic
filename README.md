@@ -45,7 +45,7 @@ npm run deploy -- --dry-run
 
 ## Contact form
 
-The contact form appears inline only on the Home and Contact pages. Every other page shows a buttons-only estimate card; all Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup, and on `/contact/` they jump to the page form instead. Name, phone and service (a styled dropdown that becomes a bottom sheet on phones) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
+The contact form appears inline on every page on desktop and tablet. On phones (under 768px) only Home and Contact keep the inline form; other pages hide it (`desk-only`) and show a simple "Get a Free Estimate" button (`mobile-only`). All Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup; on `/contact/` they jump to the page form instead. Name, phone and service (a styled dropdown that becomes a bottom sheet on phones) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
 
 ## Lead dashboard
 
