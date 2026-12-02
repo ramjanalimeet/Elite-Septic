@@ -431,3 +431,6 @@ button,a,select,label,.lead-card{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){.more-filters{transition:none}}
 /* stat cards are read-only */
 .stat{cursor:default}.stat:hover{border-color:var(--line)}
+.search button,.search>[data-icon]{z-index:1}
+.search button{display:grid;place-items:center;width:36px;height:36px}
+.search>button[data-icon]{left:auto;right:6px;pointer-events:auto;color:var(--muted)}
