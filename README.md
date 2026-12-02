@@ -58,3 +58,11 @@ npm run dev
 Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The username is `admin`. For production, configure `DASHBOARD_PASSWORD` as a Cloudflare Worker secret and apply D1 migrations with `npx wrangler d1 migrations apply elite-septic-leads --remote` before deployment. Never commit credentials. The D1 binding is declared in `wrangler.jsonc`.
 
 Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads; a preferred booking date is a request until the administrator marks it Scheduled.
+
+## Quote popup and mobile homepage
+
+Public pages load `assets/quote-popup.js` and `assets/quote-popup.css` through the build. Book Now, Free Estimate, and quote links open a native dialog with a blurred backdrop. The dialog reuses the `/api/submissions` form handler and saves requests to the existing D1 lead inbox. The normal Contact navigation and direct `/bookings/` route remain available.
+
+On mobile, the homepage's inline quote forms are hidden after the dialog initializes. The transparent header scrolls away rather than becoming a sticky white bar; the bottom call/quote actions remain available. Desktop inline forms and the protected lead dashboard retain their layout.
+
+`mirror.js` exposes an idempotent `EliteForms.init(form)` helper for the generated dialog. It handles required fields, duplicate-submit prevention, in-flight status, confirmation, and errors without discarding details after a failed request.

@@ -1,0 +1,72 @@
+/* The quote dialog is in the browser's top layer, above all legacy theme widgets. */
+.elite-quote-dialog{box-sizing:border-box;width:calc(100% - 40px);max-width:550px;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid #ffffff9c;border-radius:22px;background:#fff;color:#193c33;font-family:'DM Sans',Arial,sans-serif;box-shadow:0 30px 110px #031c205c;overflow:auto;overscroll-behavior:contain}
+.elite-quote-dialog::backdrop{background:rgba(7,28,25,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.elite-quote-dialog *{box-sizing:border-box}
+.elite-quote-panel{padding:26px 30px 0}
+.elite-quote-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.elite-quote-icon{width:42px;height:42px;display:grid;place-items:center;background:#edf4ee;color:#2c654e;border:1px solid #e0e9df;border-radius:13px}
+.elite-quote-dialog svg{width:20px;height:20px;flex-shrink:0}
+.elite-quote-close{display:grid;place-items:center;width:34px;height:34px;padding:7px;border:1px solid #e5ebe6;border-radius:50%;background:#fafbf9;color:#6d8077;cursor:pointer;box-shadow:none}
+.elite-quote-close:hover{background:#edf3ed;color:#193c33}
+.elite-quote-eyebrow{display:block;font-size:9px;line-height:1.5;letter-spacing:1.6px;color:#728775;font-weight:600;margin-bottom:6px}
+.elite-quote-dialog h2{font-family:inherit;font-size:29px;line-height:1.2;letter-spacing:-.9px;font-weight:700;margin:0;color:#193c33}
+.elite-quote-dialog #elite-quote-description{font-size:12px;line-height:1.7;color:#798980;margin:8px 0 23px}
+.elite-quote-form{margin:0}
+.elite-quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 14px}
+.elite-quote-dialog label{display:block;color:#365348;font-size:11px;font-weight:600;line-height:1.5;margin:0}
+.elite-quote-dialog label>span{color:#ac8d47}
+.elite-quote-dialog label small{font-size:10px;font-weight:400;color:#8b9b90}
+.elite-quote-dialog input,.elite-quote-dialog select,.elite-quote-dialog textarea{display:block;width:100%;max-width:100%;min-width:0;margin:7px 0 0;padding:11px 12px;font-family:inherit;font-size:13px;line-height:1.5;font-weight:400;color:#244b3c;background:#fbfcfa;border:1px solid #dce5dc;border-radius:8px;outline:none;box-shadow:none;min-height:45px;transition:border-color .16s,box-shadow .16s,background .16s}
+.elite-quote-dialog input::placeholder,.elite-quote-dialog textarea::placeholder{color:#98a49c;opacity:1}
+.elite-quote-dialog select{padding-right:27px;cursor:pointer}
+.elite-quote-dialog textarea{resize:vertical;min-height:86px}
+.elite-quote-dialog input:focus,.elite-quote-dialog select:focus,.elite-quote-dialog textarea:focus{background:#fff;border-color:#568068;box-shadow:0 0 0 3px #47755a12}
+.elite-quote-wide{grid-column:1/-1}
+.elite-quote-dialog .elite-quote-submit{display:flex;align-items:center;justify-content:center;gap:17px;width:100%;margin:21px 0 0;padding:13px 18px;min-height:48px;border:1px solid #1b4537;border-radius:9px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;color:white;background:#1b4537;cursor:pointer;box-shadow:0 4px 10px #183d2c0c;transition:background .16s,transform .16s}
+.elite-quote-submit svg{width:17px;height:17px}
+.elite-quote-dialog .elite-quote-submit:hover{background:#285b44;transform:translateY(-1px)}
+.elite-quote-dialog .elite-quote-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.elite-quote-dialog .elite-quote-reassurance{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;line-height:1.6;color:#8a988d;margin:12px 0 21px}
+.elite-quote-reassurance>span:first-child{color:#51825d}
+.elite-quote-separator{margin:0 3px;color:#adb9ad}
+.elite-quote-footer{display:flex;align-items:center;justify-content:center;gap:7px;border-top:1px solid #e7ede5;background:#f7faf5;margin:0 -30px;padding:16px 20px;font-size:10px;color:#8b998d;line-height:1.6}
+.elite-quote-footer a{color:#355d45;font-weight:600;text-decoration:none}
+.elite-quote-dialog button:focus-visible,.elite-quote-dialog a:focus-visible{outline:3px solid #a7c3ad;outline-offset:3px}
+.elite-quote-dialog .elite-quote-honeypot{position:absolute;left:-9999px;opacity:0;width:1px;height:1px;overflow:hidden}
+.elite-quote-dialog .mirror-form-notice:not(:empty){padding:12px 14px!important;border:1px solid #c9dec7;border-radius:8px;background:#edf6e9;color:#2d5e3e!important;font-size:12px!important;line-height:1.65!important;margin:0 0 20px!important;outline:none}
+.elite-quote-dialog .mirror-form-notice[data-error=true]{background:#fff1eb;border-color:#e5c5b5;color:#8c422e!important}
+html.elite-quote-open{overflow:hidden!important}
+html.elite-quote-open body{position:fixed!important;top:var(--elite-quote-scroll-top,0)!important;width:100%!important;overflow:hidden!important}
+/* Inline quote fields receive the same simple, readable focus and spacing refinements. */
+.elite-popup-ready form.frm-fluent-form input.ff-el-form-control,.elite-popup-ready form.frm-fluent-form select.ff-el-form-control,.elite-popup-ready form.frm-fluent-form textarea.ff-el-form-control{border-color:#d7e1d8;border-radius:8px;background:#fcfdfa;min-height:45px;box-shadow:none}
+.elite-popup-ready form.frm-fluent-form .ff-el-input--label label{color:#294b3e;font-weight:600}
+.elite-popup-ready form.frm-fluent-form input:focus,.elite-popup-ready form.frm-fluent-form select:focus,.elite-popup-ready form.frm-fluent-form textarea:focus{outline:none;border-color:#568068;box-shadow:0 0 0 3px #47755a12}
+@media(max-width:921px){
+ /* The original header stays at the top of the page and scrolls away normally. */
+ body.elite-popup-ready #masthead{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important}
+ body.elite-popup-ready.ast-theme-transparent-header #masthead{position:absolute!important;top:0!important;left:0!important;right:0!important;background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+ body.elite-popup-ready.es-nav-stuck.ast-theme-transparent-header .es-logo-solid{display:none!important}
+ body.elite-popup-ready.es-nav-stuck.ast-theme-transparent-header .es-logo-transparent{display:inline-block!important}
+ body.elite-popup-ready.es-nav-stuck.ast-theme-transparent-header .ast-mobile-menu-trigger-outline{color:#fff!important;border-color:#fff!important}
+ .elite-popup-ready form.frm-fluent-form input.ff-el-form-control,.elite-popup-ready form.frm-fluent-form select.ff-el-form-control,.elite-popup-ready form.frm-fluent-form textarea.ff-el-form-control{font-size:16px}
+}
+@media(max-width:767px){
+ body.elite-popup-home .es-hero-form,body.elite-popup-home .elementor-element-417e29a{display:none!important}
+ .elite-quote-dialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);border-radius:18px}
+ .elite-quote-panel{padding:22px 22px 0}
+ .elite-quote-heading{margin-bottom:14px}
+ .elite-quote-icon{width:37px;height:37px;border-radius:11px}
+ .elite-quote-eyebrow{font-size:8px;letter-spacing:1.4px}
+ .elite-quote-dialog h2{font-size:26px;letter-spacing:-.7px}
+ .elite-quote-dialog #elite-quote-description{font-size:12px;margin-bottom:20px}
+ .elite-quote-fields{grid-template-columns:minmax(0,1fr);gap:14px}
+ .elite-quote-dialog label{font-size:11px}
+ .elite-quote-dialog input,.elite-quote-dialog select,.elite-quote-dialog textarea{font-size:16px;min-height:47px;padding:11px 12px}
+ .elite-quote-dialog textarea{min-height:82px}
+ .elite-quote-dialog .elite-quote-submit{margin-top:18px;min-height:48px;font-size:12px}
+ .elite-quote-dialog .elite-quote-reassurance{font-size:9px;margin-bottom:18px}
+ .elite-quote-footer{margin:0 -22px;padding:14px 16px;font-size:10px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.elite-quote-dialog *{transition:none!important;scroll-behavior:auto!important}}
+/* Keep the dismiss control reachable while a short mobile viewport scrolls. */
+.elite-quote-heading{position:sticky;top:0;z-index:2;background:#fff}
