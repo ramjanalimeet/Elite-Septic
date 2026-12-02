@@ -685,9 +685,13 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
             btns.append(button(n))
     ctx['h1_text'] = h1
     has_rating = 'serving East Texas' in text(sec) and '★' in text(sec)
-    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="96" height="32"></span>'
-              f'<span><span class="stars">{icon("star") * 5}</span><strong>4.8 on Google</strong> · 10+ years serving East Texas</span></div>') if has_rating else \
-        f'<div class="hero__rating"><span class="stars">{icon("star") * 5}</span><span><strong>4.8 on Google</strong> · 25 reviews · Licensed &amp; insured</span></div>'
+    stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
+    if has_rating:
+        rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="96" height="32"></span>'
+                  f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>10+ years serving East Texas</small></span></div>')
+    else:
+        rating = (f'<div class="hero__rating"><span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span>'
+                  f'<small>25 reviews · Licensed &amp; insured</small></span></div>')
     form = ''
     if form_col or ctx.get('force_form'):
         title = 'Get a free estimate'

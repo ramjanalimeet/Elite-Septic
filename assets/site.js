@@ -96,6 +96,137 @@
     } else if (el) { el.remove(); input.removeAttribute('aria-describedby'); }
   }
 
+
+  /* ---------- custom service dropdown (keeps the native <select> for the value) ---------- */
+  const SVG = d => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>'
+  };
+  let ddUid = 0;
+  function enhanceSelect(select) {
+    if (select.dataset.dd) return;
+    select.dataset.dd = '1';
+    const id = 'dd' + (++ddUid);
+    const wrap = select.closest('.input-ic') || select.parentElement;
+    const lead = wrap.querySelector(':scope > svg');
+    const options = [...select.options].filter(o => o.value);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dd-btn';
+    btn.id = id + '-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = `<span class="dd-value"></span>${SVG(ICONS.chev).replace('class="i"', 'class="i dd-chev"')}`;
+    const list = document.createElement('ul');
+    list.className = 'dd-list';
+    list.id = id + '-list';
+    list.setAttribute('role', 'listbox');
+    list.tabIndex = -1;
+    list.hidden = true;
+    btn.setAttribute('aria-controls', list.id);
+    list.innerHTML = `<li class="dd-head" role="presentation">What do you need help with?</li>` + options.map((o, i) => {
+      const urgent = /emergency/i.test(o.value), unsure = /not sure/i.test(o.value);
+      const ic = urgent ? SVG(ICONS.alert) : unsure ? SVG(ICONS.help) : '';
+      return `<li role="option" id="${id}-o${i}" data-value="${o.value.replace(/"/g, '&quot;')}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false">${ic}<span>${o.textContent}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
+    }).join('');
+    const label = select.closest('.field')?.querySelector('label');
+    if (label) { label.htmlFor = btn.id; label.id ||= id + '-label'; btn.setAttribute('aria-labelledby', `${label.id} ${btn.id}`); list.setAttribute('aria-labelledby', label.id); }
+    select.classList.add('dd-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    wrap.classList.add('dd');
+    wrap.append(btn, list);
+    if (lead) btn.prepend(lead);
+    select.eliteFocus = () => btn.focus();
+    const opts = [...list.querySelectorAll('.dd-opt')];
+    let active = -1;
+    const sync = () => {
+      const o = select.selectedOptions[0];
+      const has = !!select.value;
+      btn.querySelector('.dd-value').textContent = has ? o.textContent : (select.options[0]?.textContent || 'Choose…');
+      btn.classList.toggle('is-placeholder', !has);
+      opts.forEach(li => li.setAttribute('aria-selected', String(li.dataset.value === select.value)));
+    };
+    const setActive = i => {
+      active = Math.max(0, Math.min(opts.length - 1, i));
+      opts.forEach((li, n) => li.classList.toggle('is-active', n === active));
+      list.setAttribute('aria-activedescendant', opts[active].id);
+      opts[active].scrollIntoView({block: 'nearest'});
+    };
+    const sheet = () => innerWidth < 600;
+    const place = () => {
+      if (list.hidden || list.classList.contains('is-sheet')) return;
+      const r = btn.getBoundingClientRect();
+      const below = innerHeight - r.bottom - 12, above = r.top - 12;
+      const up = below < 260 && above > below;
+      const max = Math.min(340, Math.max(160, up ? above : below));
+      Object.assign(list.style, {left: r.left + 'px', width: r.width + 'px', maxHeight: max + 'px',
+        top: up ? 'auto' : (r.bottom + 6) + 'px', bottom: up ? (innerHeight - r.top + 6) + 'px' : 'auto'});
+    };
+    addEventListener('scroll', place, {passive: true, capture: true});
+    addEventListener('resize', () => { if (!list.hidden) { if (sheet() !== list.classList.contains('is-sheet')) close(false); else place(); } });
+    const open = () => {
+      if (!list.hidden) return;
+      document.querySelectorAll('.dd.is-open').forEach(x => x !== wrap && x.ddClose?.(false));
+      list.hidden = false;
+      wrap.classList.add('is-open');
+      list.classList.toggle('is-sheet', sheet());
+      list.classList.toggle('is-float', !sheet());
+      if (sheet()) list.removeAttribute('style');
+      place();
+      if (sheet()) document.documentElement.classList.add('dd-sheet-open');
+      btn.setAttribute('aria-expanded', 'true');
+      const cur = opts.findIndex(li => li.dataset.value === select.value);
+      setActive(cur >= 0 ? cur : 0);
+      list.focus({preventScroll: true});
+    };
+    const close = (refocus = true) => {
+      if (list.hidden) return;
+      list.hidden = true;
+      wrap.classList.remove('is-open');
+      document.documentElement.classList.remove('dd-sheet-open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (refocus) btn.focus({preventScroll: true});
+    };
+    wrap.ddClose = close;
+    const choose = i => {
+      select.value = opts[i].dataset.value;
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+      close();
+    };
+    btn.addEventListener('click', () => (list.hidden ? open() : close()));
+    btn.addEventListener('keydown', ev => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(ev.key)) { ev.preventDefault(); open(); }
+    });
+    list.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(active + 1); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); setActive(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); setActive(opts.length - 1); }
+      else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose(active); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); }
+      else if (ev.key === 'Tab') close(false);
+      else if (ev.key.length === 1) {
+        const k = ev.key.toLowerCase();
+        const n = opts.findIndex((li, j) => j > active && li.textContent.trim().toLowerCase().startsWith(k));
+        const m = n >= 0 ? n : opts.findIndex(li => li.textContent.trim().toLowerCase().startsWith(k));
+        if (m >= 0) setActive(m);
+      }
+    });
+    list.addEventListener('click', ev => {
+      const li = ev.target.closest('.dd-opt');
+      if (li) choose(opts.indexOf(li));
+      else if (ev.target === list && list.classList.contains('is-sheet')) close();
+    });
+    list.addEventListener('mousemove', ev => { const li = ev.target.closest('.dd-opt'); if (li) setActive(opts.indexOf(li)); });
+    document.addEventListener('pointerdown', ev => { if (!list.hidden && !wrap.contains(ev.target)) close(false); });
+    select.addEventListener('change', sync);
+    sync();
+  }
+
   function enhance(form) {
     if (form.dataset.ready) return;
     form.dataset.ready = '1';
@@ -108,6 +239,7 @@
     const name = form.elements.namedItem('name');
 
     const select = form.querySelector('select[name="service"]');
+    if (select) enhanceSelect(select);
     const service = () => select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '');
     const serviceErr = $('[data-error-for="service"]', form);
 
@@ -126,6 +258,7 @@
     form.setService = value => {
       if (select) {
         select.value = [...select.options].some(o => o.value === value) ? value : '';
+        select.dispatchEvent(new Event('change', {bubbles: true}));
         fieldError(select, '');
         return;
       }
@@ -187,7 +320,7 @@
       if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
       if (select && !select.value) { fieldError(select, 'Please choose a service — or pick “Not sure”.'); bad ||= select; }
       if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
-      if (bad) { bad.focus(); return; }
+      if (bad) { (bad.eliteFocus || bad.focus).call(bad); return; }
 
       const fd = new FormData(form);
       const message = (fd.get('message') || '').toString().trim();
