@@ -43,9 +43,8 @@ def get_page(url: str) -> tuple[str, set[str]]:
     assets = asset_urls(raw)
     # Keep navigation and local media on this static host.
     html = raw.replace("\\/", "/").replace(ORIGIN, "")
-    if 'frm-fluent-form' in html or 'esb__form' in html:
-        html = html.replace('</body>', '<script src="/mirror.js" defer></script></body>')
-    path = local_path(url) / "index.html"
+    # Raw pages are the content source for scripts/redesign/generate.py.
+    path = ROOT / "source" / local_path(url).relative_to(ROOT) / "index.html"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html)
     return url, assets
