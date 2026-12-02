@@ -163,8 +163,9 @@
       // Page may be scaled with CSS zoom: rects are in screen px, styles in CSS px.
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
       const below = innerHeight - r.bottom - 12, above = r.top - 12;
-      const up = below < 260 && above > below;
-      const max = Math.min(340 * z, Math.max(160, up ? above : below));
+      const full = list.scrollHeight * z + 4;  // whole list, in screen px
+      const up = below < Math.min(full, 240) && above > below + 80;
+      const max = Math.min(full, Math.max(160, up ? above : below));
       const px = v => v / z + 'px';
       Object.assign(list.style, {left: px(r.left), width: px(r.width), maxHeight: px(max),
         top: up ? 'auto' : px(r.bottom + 6), bottom: up ? px(innerHeight - r.top + 6) : 'auto'});
@@ -179,6 +180,21 @@
       list.classList.toggle('is-sheet', sheet());
       list.classList.toggle('is-float', !sheet());
       if (sheet()) list.removeAttribute('style');
+      else {
+        list.style.maxHeight = 'none';
+        list.classList.toggle('is-dense', innerHeight < 760);
+        const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+        const need = list.scrollHeight * z + 20;
+        const r = btn.getBoundingClientRect();
+        const missing = need - (innerHeight - r.bottom);
+        if (missing > 0) {
+          const box = btn.closest('.quote-dialog__panel');
+          // Scroll just enough to reveal the whole list, never past the field itself.
+          const amount = Math.min(missing, Math.max(0, r.top - 80));
+          if (box) box.scrollTop += amount / z;
+          else scrollBy({top: amount / z, behavior: 'instant'});
+        }
+      }
       place();
       if (sheet()) document.documentElement.classList.add('dd-sheet-open');
       btn.setAttribute('aria-expanded', 'true');
