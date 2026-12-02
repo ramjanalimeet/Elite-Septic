@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
 const entries = [
-  'index.html', '404.html', 'assets', 'leads', 'about', 'accessibility-statement', 'blog',
-  'bookings', 'contact', 'cookie-policy', 'jasper-tx', 'lufkin-tx',
+  'index.html', '404.html', '_redirects', 'assets', 'leads', 'about', 'accessibility-statement', 'blog',
+  'contact', 'cookie-policy', 'jasper-tx', 'lufkin-tx',
   'privacy-policy', 'service-areas', 'services', 'terms-of-use',
   'wp-content/uploads', 'wp-content/astra-local-fonts'
 ];

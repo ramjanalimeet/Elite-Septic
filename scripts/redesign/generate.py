@@ -101,7 +101,7 @@ def clean_html(el: Tag) -> str:
             continue
         keep = {}
         if t.name == 'a' and t.get('href'):
-            keep['href'] = t['href']
+            keep['href'] = re.sub(r'^/bookings/', '/contact/', t['href'])
             if t['href'].startswith('http') and 'elitesepticservice' not in t['href']:
                 keep['rel'] = 'noopener'
                 keep['target'] = '_blank'
@@ -181,6 +181,8 @@ def button(w: Tag) -> dict:
 
 def btn_html(b: dict, primary: bool = True, light: bool = False) -> str:
     href, label = b['href'], b['label']
+    if href.startswith('/bookings/'):
+        href = '/contact/' + href[len('/bookings/'):]
     label = re.sub(r'\s*→\s*$', '', label)
     if href.startswith('tel:'):
         cls = 'btn--ghost-light' if light else 'btn--outline'
@@ -1038,57 +1040,27 @@ def build_contact(soup, path) -> str:
 </div></div></section>
 <section class="section section--overlap">
   <div class="wrap contact-layout">
-    <div class="contact-layout__form">{quote_form('', 'card', 'Request a free quote', 'Two quick steps. We reply fast — usually the same day.')}</div>
-    <div class="contact-layout__info">
-      <a class="contact-tile contact-tile--primary" href="{TEL}"><span class="contact-tile__ic">{icon("phone")}</span><span><small>Call or text — 24/7</small><strong>{PHONE}</strong><em>Fastest for emergencies</em></span></a>
-      <a class="contact-tile" href="mailto:elitesepticser@gmail.com"><span class="contact-tile__ic">{icon("mail")}</span><span><small>Email us</small><strong>elitesepticser@gmail.com</strong></span></a>
-      <div class="contact-tile"><span class="contact-tile__ic">{icon("clock")}</span><span><small>Hours</small><strong>Emergencies 24/7</strong><em>Office Mon–Sat, 8am–6pm</em></span></div>
-      <div class="contact-tile"><span class="contact-tile__ic">{icon("pin")}</span><span><small>Based in</small><strong>Lufkin, TX</strong><em>Serving Jasper &amp; six East Texas counties</em></span></div>
-    </div>
+    <div class="contact-layout__form">{quote_form('', 'page', 'Request a free quote', 'Fill in the form below and a local tech will call you back — usually the same day. Fields marked * are required.')}</div>
+    <aside class="contact-layout__info">
+      <a class="contact-tile contact-tile--primary" href="{TEL}"><span class="contact-tile__ic">{icon("phone")}</span><span><small>Prefer to talk? Call or text 24/7</small><strong>{PHONE}</strong><em>Fastest for emergencies</em></span></a>
+      <div class="next-steps"><p class="next-steps__title">What happens next</p>
+        <ol>
+          <li><span>1</span><div><strong>We review your request</strong><p>A local tech reads it, not a call centre.</p></div></li>
+          <li><span>2</span><div><strong>We call you back</strong><p>Usually the same day, to ask a few questions and book a time.</p></div></li>
+          <li><span>3</span><div><strong>Flat-rate price in writing</strong><p>Agreed before any work starts. No surprises.</p></div></li>
+        </ol>
+      </div>
+      <div class="contact-mini">
+        <p>{icon("clock")}<span><strong>Emergencies 24/7</strong> · Office Mon–Sat, 8am–6pm</span></p>
+        <p>{icon("mail")}<a href="mailto:elitesepticser@gmail.com">elitesepticser@gmail.com</a></p>
+        <p>{icon("star")}<span><strong>4.8 on Google</strong> · Licensed &amp; insured</span></p>
+      </div>
+    </aside>
   </div>
 </section>
 <section class="section section--soft"><div class="wrap">
   <div class="section-head"><p class="eyebrow">Areas we serve</p><h2>Local crews across Deep East Texas</h2><div class="prose"><p>Pick your area to see local services, permit notes and typical response times. Not sure if we reach you? Just call and ask.</p></div></div>
   <div class="contact-areas"><ul class="area-list">{areas}</ul>{map_embed()}</div>
-</div></section>'''
-    return page_shell(soup, path, main)
-
-
-def build_bookings(soup, path) -> str:
-    chips = ''.join(
-        f'<label class="qf-chip qf-chip--lg"><input type="radio" name="service" value="{e(n)}" required><span>{icon("check", "i qf-tick")}{e(n)}</span></label>'
-        for _, n, k, _ in SERVICES if k != 'emergency') + \
-        f'<label class="qf-chip qf-chip--lg"><input type="radio" name="service" value="{NOT_SURE}" required><span>{icon("check", "i qf-tick")}Not sure / something else</span></label>'
-    main = f'''<section class="hero hero--simple"><div class="wrap hero__in"><div class="hero__content">
-  {breadcrumbs(path, 'Book online')}<p class="eyebrow eyebrow--light">Online booking</p><h1>Book septic service online</h1>
-  <p class="hero__lead">Pick a service and a preferred day. We confirm your appointment by phone — usually within a few hours.</p>
-</div></div></section>
-<section class="section section--overlap"><div class="wrap wrap--mid">
-  <div class="alert">{icon("alert")}<p><strong>Septic emergency?</strong> Sewage backing up or an alarm going off? Don’t wait for a booking — call <a href="{TEL}">{PHONE}</a>, we answer 24/7.</p></div>
-  <form class="qf qf--booking" action="/bookings/" method="post" data-quote-form data-booking novalidate>
-    <fieldset class="bk-step"><legend><span class="bk-num">1</span>What do you need?</legend>
-      <div class="qf-chips qf-chips--3">{chips}</div><p class="qf-error" data-error-for="service" hidden>Please choose a service.</p></fieldset>
-    <fieldset class="bk-step"><legend><span class="bk-num">2</span>Pick a preferred day</legend>
-      <div class="bk-days" data-days><noscript><div class="field"><label for="bk-date">Preferred date</label><input id="bk-date" name="booking_date" type="date"></div></noscript></div>
-      <p class="qf-error" data-error-for="booking_date" hidden>Please choose a day.</p>
-      <div class="bk-windows">
-        <label class="qf-chip qf-chip--lg"><input type="radio" name="window" value="Morning (8am–12pm)" checked><span>{icon("check", "i qf-tick")}<strong>Morning</strong> 8am–12pm</span></label>
-        <label class="qf-chip qf-chip--lg"><input type="radio" name="window" value="Afternoon (12pm–6pm)"><span>{icon("check", "i qf-tick")}<strong>Afternoon</strong> 12pm–6pm</span></label>
-      </div></fieldset>
-    <fieldset class="bk-step"><legend><span class="bk-num">3</span>Your details</legend>
-      <div class="qf-row">
-        <div class="field"><label for="bk-name">Full name <span class="req" aria-hidden="true">*</span></label><input id="bk-name" name="name" autocomplete="name" required maxlength="120"></div>
-        <div class="field"><label for="bk-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(936) 555-0123"></div>
-      </div>
-      <div class="field"><label for="bk-address">Service address <span class="opt">(optional)</span></label><input id="bk-address" name="address" autocomplete="street-address" maxlength="200" placeholder="Street, city, ZIP"></div>
-      <div class="field"><label for="bk-email">Email <span class="opt">(optional)</span></label><input id="bk-email" name="email" type="email" autocomplete="email" maxlength="200"></div>
-      <div class="field"><label for="bk-notes">Anything we should know? <span class="opt">(optional)</span></label><textarea id="bk-notes" name="message" rows="3" maxlength="3000" placeholder="Gate code, aerobic or conventional system, what you’re noticing…"></textarea></div>
-      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-    </fieldset>
-    <button class="btn btn--primary btn--lg btn--block qf-submit" type="submit"><span>Request My Appointment</span>{icon("arrow-right")}</button>
-    <p class="qf-assure">{icon("lock")}Your preferred time is a request — we call to confirm. No obligation.</p>
-    <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
-  </form>
 </div></section>'''
     return page_shell(soup, path, main)
 
@@ -1108,8 +1080,6 @@ def build(path_file: Path) -> tuple[str, str]:
     soup = BeautifulSoup(path_file.read_text(), 'lxml')
     if path == '/contact/':
         html = build_contact(soup, path)
-    elif path == '/bookings/':
-        html = build_bookings(soup, path)
     elif path.startswith('/blog/author/'):
         html = build_author(soup, path)
     elif soup.select_one('[data-elementor-type="wp-post"]'):
@@ -1122,7 +1092,8 @@ def build(path_file: Path) -> tuple[str, str]:
 
 
 def main():
-    pages = sorted(SRC.rglob('index.html'))
+    # Online booking was retired; /bookings/ redirects to /contact/ (see _redirects).
+    pages = [f for f in sorted(SRC.rglob('index.html')) if 'bookings' not in f.parts]
     for f in pages:
         path, html = build(f)
         out = ROOT / path.strip('/') / 'index.html' if path != '/' else ROOT / 'index.html'

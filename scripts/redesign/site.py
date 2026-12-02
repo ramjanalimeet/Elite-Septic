@@ -149,7 +149,7 @@ def footer(final: bool = True) -> str:
       <nav class="footer-col" aria-label="Services"><h2 class="footer-h">Services</h2><ul class="footer-links">{_service_links()}</ul></nav>
       <nav class="footer-col" aria-label="Service areas"><h2 class="footer-h">Service Areas</h2><ul class="footer-links">{areas}<li><a href="/service-areas/">All service areas</a></li></ul></nav>
       <nav class="footer-col" aria-label="Company"><h2 class="footer-h">Company</h2><ul class="footer-links">
-        <li><a href="/about/">About us</a></li><li><a href="/blog/">Septic guides</a></li><li><a href="/contact/">Contact</a></li><li><a href="/bookings/">Book online</a></li>
+        <li><a href="/about/">About us</a></li><li><a href="/blog/">Septic guides</a></li><li><a href="/contact/">Contact</a></li>
       </ul>
       <h2 class="footer-h footer-h--spaced">Legal</h2><ul class="footer-links">
         <li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms-of-use/">Terms of Use</a></li><li><a href="/accessibility-statement/">Accessibility</a></li><li><a href="/cookie-policy/">Cookie Policy</a></li>
@@ -168,69 +168,47 @@ def footer(final: bool = True) -> str:
 {quote_dialog()}'''
 
 
-def _chips(selected: str = '') -> str:
-    out = []
-    for key in CHIP_ORDER:
-        name = SERVICE_BY_KEY[key]
-        short = next(s for _, n, k, s in SERVICES if k == key)
-        checked = ' checked' if name == selected else ''
-        cls = ' qf-chip--urgent' if key == 'emergency' else ''
-        out.append(f'<label class="qf-chip{cls}"><input type="radio" name="service" value="{e(name)}" required{checked}>'
-                   f'<span>{icon("alert") if key == "emergency" else icon("check", "i qf-tick")}{e(short)}</span></label>')
-    checked = ' checked' if selected == NOT_SURE else ''
-    out.append(f'<label class="qf-chip"><input type="radio" name="service" value="{NOT_SURE}" required{checked}>'
-               f'<span>{icon("check", "i qf-tick")}Not sure</span></label>')
-    return ''.join(out)
-
-
 _uid = [0]
 
 
-def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
-    """Two-step lead form. Step 1: tap a service. Step 2: name + phone (email/details optional).
+def _service_options(selected: str = '') -> str:
+    opts = ['<option value="" disabled{}>Choose a service…</option>'.format('' if selected else ' selected')]
+    order = ['emergency'] + [k for k in CHIP_ORDER if k != 'emergency']
+    for key in order:
+        name = SERVICE_BY_KEY[key]
+        label = 'Emergency — I need help now' if key == 'emergency' else name
+        opts.append(f'<option value="{e(name)}"{" selected" if name == selected else ""}>{e(label)}</option>')
+    opts.append(f'<option value="{NOT_SURE}"{" selected" if selected == NOT_SURE else ""}>Not sure — please advise</option>')
+    return ''.join(opts)
 
-    Without JavaScript both steps are visible and the form posts nowhere harmful; site.js enhances it.
-    """
+
+def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
+    """Single-page lead form: every field visible, one button. Only name, phone and service are required."""
     _uid[0] += 1
     u = f'q{_uid[0]}'
     title = title or 'Get a free estimate'
-    sub = sub or 'Takes 30 seconds. Just your name and number.'
-    start = ' data-start="2"' if service else ''
-    h1 = ' hidden' if service else ''
-    h2 = '' if service else ' hidden'
-    on2 = ' class="is-on"' if service else ''
-    return f'''<form class="qf qf--{variant} is-enhanced" action="/contact/" method="post" data-quote-form{start} novalidate>
+    sub = sub or 'Fill in the form and we’ll call you back — usually the same day.'
+    rows = 4 if variant == 'page' else 2
+    return f'''<form class="qf qf--{variant}" action="/contact/" method="post" data-quote-form novalidate>
   <div class="qf-head">
     <p class="qf-title">{e(title)}</p>
     <p class="qf-sub">{e(sub)}</p>
-    <ol class="qf-steps" aria-hidden="true"><li class="is-on"><span>1</span>Service</li><li{on2}><span>2</span>Your details</li></ol>
   </div>
-  <fieldset class="qf-step" data-step="1"{h1}>
-    <legend class="qf-legend">What do you need help with?</legend>
-    <div class="qf-chips">{_chips(service)}</div>
-    <p class="qf-error" data-error-for="service" hidden>Please choose a service (or “Not sure”).</p>
-    <p class="qf-hint">Tap one to continue — next we just need your name and number.</p>
-  </fieldset>
-  <fieldset class="qf-step" data-step="2"{h2}>
-    <legend class="qf-legend">Where should we call you back?</legend>
-    <div class="qf-picked" data-picked{"" if service else " hidden"}><span>{icon("check-circle")}<span data-picked-name>{e(service)}</span></span><button type="button" class="qf-link" data-change>Change</button></div>
-    <div class="qf-row">
-      <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
-        <input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Jane Smith" maxlength="120"></div>
-      <div class="field"><label for="{u}-phone">Phone <span class="req" aria-hidden="true">*</span></label>
-        <input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div>
-    </div>
-    <details class="qf-more">
-      <summary>{icon("message")}Add email or details <span class="opt">(optional)</span></summary>
-      <div class="field"><label for="{u}-email">Email</label>
-        <input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div>
-      <div class="field"><label for="{u}-msg">Address or what’s happening</label>
-        <textarea id="{u}-msg" name="message" rows="2" maxlength="4000" placeholder="e.g. Lufkin · alarm going off · best time to call"></textarea></div>
-    </details>
-    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Get My Free Estimate</span>{icon("arrow-right")}</button>
-    <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We call back, usually same day</p>
-  </fieldset>
+  <div class="qf-grid">
+    <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-ic">{icon("user")}<input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Your name" maxlength="120"></div></div>
+    <div class="field"><label for="{u}-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-ic">{icon("phone")}<input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div></div>
+    <div class="field field--full"><label for="{u}-service">Service needed <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service" required>{_service_options(service)}</select></div></div>
+    <div class="field field--full"><label for="{u}-email">Email <span class="opt">(optional)</span></label>
+      <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div></div>
+    <div class="field field--full"><label for="{u}-msg">Message <span class="opt">(optional)</span></label>
+      <textarea id="{u}-msg" name="message" rows="{rows}" maxlength="4000" placeholder="Your town or address, what’s happening, and the best time to call"></textarea></div>
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Send My Request</span>{icon("arrow-right")}</button>
+  <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We never share your details</p>
   <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
 </form>'''
 
@@ -249,7 +227,7 @@ def quote_dialog() -> str:
       </ul>
       <a class="quote-dialog__call" href="{TEL}">{icon("phone")}<span><small>Emergency? Call 24/7</small>{PHONE}</span></a>
     </div>
-    {quote_form(variant="dialog", title="Get your free estimate", sub="Two quick steps. No obligation.")}
+    {quote_form(variant="dialog", title="Get your free estimate", sub="Fill this in and a local tech will call you back.")}
   </div>
 </dialog>'''
 

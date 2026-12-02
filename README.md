@@ -43,20 +43,20 @@ npm ci
 npm run deploy -- --dry-run
 ```
 
-## Forms and conversion
+## Contact form
 
-Every page has a two-step quote form: tap a service, then enter name and phone (email and details are optional). Service pages preselect their service. Book Now, Free Estimate and quote buttons open the same form in a popup (`data-quote`, with an optional `data-service`). `/bookings/` adds a preferred day (the next 14 days, Sundays excluded, generated in the browser) and a morning or afternoon window. All forms post to `/api/submissions` and store leads in the D1 inbox. Phone numbers are formatted and checked as the user types, failed requests keep what was entered, and a confirmation explains the next steps. A call/estimate bar sits at the bottom of the screen on mobile.
+Every page uses one simple contact form with all fields visible: name, phone and service (a dropdown) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. Free Estimate and quote buttons open the same form in a popup (`data-quote`, optional `data-service`); `/contact/` shows it as a full page. All forms post to `/api/submissions` and store leads in the D1 inbox. Phone numbers are formatted and checked as the user types, all errors show at once, failed requests keep what was entered, and a confirmation explains the next steps. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
 
 ## Lead dashboard
 
 `/leads/` is a responsive dashboard backed by protected APIs and Cloudflare D1. On desktop it has a sidebar; on phones, a bottom tab bar.
 
-- **Leads:** cards with call/email buttons, a one-tap status menu (New, Called, Scheduled, Done, Spam), notes and preferred booking dates.
+- **Leads:** cards with call/email buttons, a one-tap status menu (New, Called, Scheduled, Done, Spam), and notes.
 - **All leads:** one simple list of every lead, newest first, with CSV export. Click a row to open it.
-- **Summary, Bookings, Settings:** pipeline counts, upcoming work and account details.
+- **Summary, Settings:** pipeline counts, recent requests and account details.
 - Search, filters and manual lead entry are available. Leads cannot be deleted: there is no delete button and the API has no delete route. Mark unwanted requests as Spam instead.
 
-Public quote and booking forms send requests to `/api/submissions`. The production inbox starts empty; local test data is not published.
+Public quote forms send requests to `/api/submissions`. The production inbox starts empty; local test data is not published.
 
 Run the dashboard locally:
 
@@ -68,4 +68,4 @@ npm run dev
 
 Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The username is `admin`. For production, configure `DASHBOARD_PASSWORD` as a Cloudflare Worker secret and apply D1 migrations with `npx wrangler d1 migrations apply elite-septic-leads --remote` before deployment. Never commit credentials. The D1 binding is declared in `wrangler.jsonc`.
 
-Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads; a preferred booking date is a request until the administrator marks it Scheduled.
+Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads.

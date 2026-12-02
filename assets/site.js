@@ -96,31 +96,9 @@
     } else if (el) { el.remove(); input.removeAttribute('aria-describedby'); }
   }
 
-  function buildDays(form) {
-    const box = $('[data-days]', form);
-    if (!box) return;
-    box.textContent = '';
-    const fmt = (d, o) => d.toLocaleDateString('en-US', o);
-    const d = new Date();
-    d.setHours(12, 0, 0, 0);
-    let added = 0;
-    while (added < 14) {
-      d.setDate(d.getDate() + 1);
-      if (d.getDay() === 0) continue; // closed Sundays
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const label = document.createElement('label');
-      label.className = 'bk-day';
-      label.innerHTML = `<input type="radio" name="booking_date" value="${iso}" required><span><em>${fmt(d, {weekday: 'short'})}</em><strong>${d.getDate()}</strong><em>${fmt(d, {month: 'short'})}</em></span>`;
-      label.querySelector('input').setAttribute('aria-label', fmt(d, {weekday: 'long', month: 'long', day: 'numeric'}));
-      box.append(label);
-      added++;
-    }
-  }
-
   function enhance(form) {
     if (form.dataset.ready) return;
     form.dataset.ready = '1';
-    const booking = form.hasAttribute('data-booking');
     const steps = $$('.qf-step', form);
     const stepper = $$('.qf-steps li', form);
     const picked = $('[data-picked]', form);
@@ -128,9 +106,9 @@
     const phone = form.elements.namedItem('phone');
     const email = form.elements.namedItem('email');
     const name = form.elements.namedItem('name');
-    if (booking) buildDays(form);
 
-    const service = () => form.querySelector('input[name="service"]:checked')?.value || '';
+    const select = form.querySelector('select[name="service"]');
+    const service = () => select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '');
     const serviceErr = $('[data-error-for="service"]', form);
 
     const go = (n, focus = true) => {
@@ -146,6 +124,11 @@
       if (n === 1 && focus) setTimeout(() => form.querySelector('input[name="service"]:checked, input[name="service"]')?.focus({preventScroll: true}), 30);
     };
     form.setService = value => {
+      if (select) {
+        select.value = [...select.options].some(o => o.value === value) ? value : '';
+        fieldError(select, '');
+        return;
+      }
       const r = $$('input[name="service"]', form).find(x => x.value === value);
       if (r) r.checked = true;
       go(value && r ? 2 : 1, false);
@@ -184,6 +167,7 @@
     });
     phone?.addEventListener('blur', () => { if (phone.value && !phoneOk(phone.value)) fieldError(phone, 'Please enter a 10-digit phone number.'); });
     name?.addEventListener('input', () => { if (name.value.trim()) fieldError(name, ''); });
+    select?.addEventListener('change', () => { if (select.value) fieldError(select, ''); });
     email?.addEventListener('blur', () => fieldError(email, emailOk(email.value.trim()) ? '' : 'That email doesn’t look right — or leave it blank.'));
 
     let sending = false;
@@ -192,34 +176,24 @@
       if (sending) return;
       status.textContent = '';
       // validate
-      if (!service()) {
+      if (!select && !service()) {
         if (serviceErr) serviceErr.hidden = false;
         if (steps.length) go(1);
         else form.querySelector('input[name="service"]')?.focus();
         return;
       }
-      const dateErr = $('[data-error-for="booking_date"]', form);
-      if (booking && !form.querySelector('input[name="booking_date"]:checked, input[name="booking_date"][type="date"]')?.value) {
-        if (dateErr) { dateErr.hidden = false; form.querySelector('input[name="booking_date"]')?.focus(); }
-        return;
-      } else if (dateErr) dateErr.hidden = true;
       let bad = null;
       if (!name.value.trim()) { fieldError(name, 'Please enter your name.'); bad ||= name; }
       if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
+      if (select && !select.value) { fieldError(select, 'Please choose a service — or pick “Not sure”.'); bad ||= select; }
       if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
       if (bad) { bad.focus(); return; }
 
       const fd = new FormData(form);
-      let message = (fd.get('message') || '').toString().trim();
-      if (booking) {
-        const extra = [];
-        if (fd.get('window')) extra.push('Preferred time: ' + fd.get('window'));
-        if ((fd.get('address') || '').toString().trim()) extra.push('Address: ' + fd.get('address').toString().trim());
-        message = [message, ...extra].filter(Boolean).join('\n');
-      }
+      const message = (fd.get('message') || '').toString().trim();
       const payload = {
         name: name.value.trim(), phone: phone.value.trim(), email: (email?.value || '').trim(),
-        service: service(), message, booking_date: (fd.get('booking_date') || '').toString(),
+        service: service(), message,
         website: (fd.get('website') || '').toString()
       };
       const btn = $('.qf-submit', form);
@@ -231,8 +205,8 @@
         let data = {};
         try { data = await res.json(); } catch (_) { /* non-JSON */ }
         if (!res.ok) throw new Error(data.error || 'server');
-        success(form, payload, booking);
-        try { window.dataLayer?.push({event: booking ? 'booking_request' : 'generate_lead', service: payload.service}); } catch (_) {}
+        success(form, payload);
+        try { window.dataLayer?.push({event: 'generate_lead', service: payload.service}); } catch (_) {}
       } catch (err) {
         const msg = err.message && err.message !== 'server' && err.message !== 'Failed to fetch' && !/NetworkError|Load failed/i.test(err.message)
           ? err.message : 'We couldn’t send your request just now.';
@@ -246,17 +220,16 @@
     });
   }
 
-  function success(form, p, booking) {
+  function success(form, p) {
     const first = p.name.split(/\s+/)[0];
-    const when = booking && p.booking_date ? new Date(p.booking_date + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}) : '';
     const box = document.createElement('div');
     box.className = 'qf-success';
     box.setAttribute('role', 'status');
     box.tabIndex = -1;
     box.innerHTML = `<div class="qf-success__ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h3>Thanks${first ? ', ' + first.replace(/[<>&"]/g, '') : ''} — request received!</h3>
-      <p>${booking ? `Your preferred day${when ? ' (' + when + ')' : ''} is noted.` : 'We’ve got your details.'} Here’s what happens next:</p>
-      <ol><li>A local tech reviews your request.</li><li>We call you back${booking ? ' to confirm the time' : ' — usually the same day'}.</li><li>You get a flat-rate price in writing before any work.</li></ol>
+      <p>We’ve got your details. Here’s what happens next:</p>
+      <ol><li>A local tech reviews your request.</li><li>We call you back — usually the same day.</li><li>You get a flat-rate price in writing before any work.</li></ol>
       <p>Can’t wait? <a href="${TEL}"><strong>Call ${PHONE}</strong></a></p>`;
     form.style.minHeight = '';
     form.replaceChildren(box);
@@ -289,7 +262,7 @@
       const a = ev.target.closest('[data-quote]');
       if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
       // On the contact page, the inline form is right there.
-      const inline = $('.contact-layout__form .qf, .qf--booking');
+      const inline = $('.contact-layout__form .qf');
       if (inline && location.pathname.startsWith('/contact')) { ev.preventDefault(); inline.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); inline.querySelector('input')?.focus({preventScroll: true}); return; }
       ev.preventDefault();
       if (nav?.classList.contains('is-open')) setNav(false);
@@ -299,12 +272,12 @@
       mobileBar?.classList.remove('is-visible');
       dialog.showModal();
       dForm?.lockHeight?.();
-      const target = a.dataset.service ? dialog.querySelector('input[name="name"]') : dialog.querySelector('input[name="service"]');
+      const target = dialog.querySelector('input[name="name"]');
       setTimeout(() => target?.focus({preventScroll: true}), 40);
     });
   }
 
-  /* Preselect service from ?service= on the booking page */
+  /* Preselect service from ?service= (e.g. /contact/?service=repair) */
   const qs = new URLSearchParams(location.search).get('service');
   if (qs) {
     const keys = {installation: 'Septic Tank Installation', repair: 'Septic Tank Repair', inspection: 'Septic Tank Inspection', replacement: 'Septic System Replacement', emergency: 'Emergency Septic Service', maintenance: 'Septic System Maintenance', drain: 'Drain Cleaning', sewer: 'Sewer Line Repair', camera: 'Sewer Camera Inspection'};

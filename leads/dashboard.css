@@ -129,8 +129,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .message-box p{white-space:pre-line;overflow-wrap:anywhere}
 .note{padding:10px 12px;border-radius:11px;background:#fff9e8;border:1px solid #f3e3b4;font-size:.88rem}
 .note b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#8a6a12;margin-bottom:2px}
-.booking-chip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;padding:5px 10px;border-radius:9px;background:var(--sched-bg);color:var(--sched);font-weight:600;font-size:.84rem}
-.booking-chip svg{width:15px;height:15px}
 .card-actions{display:flex;gap:8px;margin-top:auto}
 .act{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;text-decoration:none}
 .act:hover{border-color:var(--ink)}
