@@ -313,11 +313,70 @@ dialog::backdrop{background:rgba(6,20,19,.55);backdrop-filter:blur(4px)}
 /* mobile: floating add + sticky search */
 .fab{display:none}
 @media(max-width:899px){
-  .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;width:54px;height:54px;border:0;border-radius:18px;background:var(--accent);color:#1a1505;box-shadow:0 12px 26px -8px rgba(15,43,41,.5)}
-  .fab svg{width:24px;height:24px;stroke-width:2.5}
-  body:has(#app[hidden]) .fab{display:none}
-  .head-actions{display:none}
   .toolbar{position:sticky;top:0;z-index:15;margin:0 -14px 10px;padding:10px 14px;background:rgba(244,247,246,.94);backdrop-filter:blur(8px)}
   .card-actions .act:not(.call){flex:none;width:44px;padding:0}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
+
+/* ---------- all leads: search + total ---------- */
+.all-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.all-bar .search{flex:1}
+.all-count{flex:none;display:inline-flex;align-items:baseline;gap:5px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#cfe0db;font-size:.84rem;align-items:center;white-space:nowrap}
+.all-count b{font:800 1.15rem var(--head);color:#fff}
+/* ---------- summary: leads by month ---------- */
+.months-box{margin-bottom:12px}
+.months-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:170px;padding-bottom:4px}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;min-width:0}
+.mval{font:700 .74rem var(--body);color:var(--ink);min-height:1em}
+.mbar{flex:1;width:100%;max-width:34px;display:flex;align-items:flex-end;border-radius:8px;background:#eef2f0;overflow:hidden}
+.mbar span{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#5bb488,var(--leaf))}
+.mcol.is-now .mbar span{background:linear-gradient(180deg,#ffd75e,var(--accent))}
+.mlab{font-size:.7rem;color:var(--muted)}
+.mcol.is-now .mlab{color:var(--ink);font-weight:700}
+.months-table{margin-top:14px;border-top:1px solid var(--line)}
+.mt-row{display:grid;grid-template-columns:1fr 70px 60px;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.88rem}
+.mt-row:last-child{border-bottom:0}
+.mt-row>:not(:first-child){text-align:right}
+.mt-row b{color:var(--ink)}
+.mt-head{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media(min-width:900px){.months-table{display:none}}
+
+/* ---------- mobile layout per tab ---------- */
+@media(max-width:899px){
+  .main{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+  .page-head{align-items:center;margin-bottom:12px}
+  .page-head h1{font-size:1.35rem}
+  .updated{margin-top:2px}
+  /* Add lead sits above the cards, only on the Leads tab */
+  .head-actions{display:none}
+  body[data-tab="leads"] .head-actions{display:block}
+  body[data-tab="leads"] .head-actions .primary{min-height:42px;padding:0 16px;box-shadow:0 8px 20px -10px rgba(15,43,41,.55)}
+  /* four compact stat cards, only on the Leads tab */
+  .stats{display:none}
+  body[data-tab="leads"] .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  body[data-tab="leads"] .stat{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 10px 11px;border-radius:12px}
+  body[data-tab="leads"] .stat-icon{width:28px;height:28px;border-radius:9px}
+  body[data-tab="leads"] .stat-icon svg{width:15px;height:15px}
+  body[data-tab="leads"] .stat strong{font-size:1.25rem}
+  body[data-tab="leads"] .stat-body span{font-size:.68rem;white-space:normal;line-height:1.2}
+  .toolbar{margin:0 -14px 8px;padding:8px 14px}
+  .filter-row{margin-bottom:12px}
+  .months{height:140px;gap:4px}
+  .mval{font-size:.66rem}
+  .mlab{font-size:.62rem}
+  .periods{gap:8px}
+  .period{padding:12px 14px}
+  .period strong{font-size:1.35rem}
+  .all-bar{position:sticky;top:0;z-index:15;margin:0 -14px 10px;padding:8px 14px;background:rgba(244,247,246,.94);backdrop-filter:blur(8px)}
+  /* bottom navigation */
+  .sidebar{padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(10px)}
+  .side-nav{grid-template-columns:repeat(4,1fr);gap:4px}
+  .side-nav button{position:relative;gap:4px;min-height:56px;padding:6px 2px;border-radius:14px;font-size:.7rem;color:#6b7d78}
+  .side-nav button svg{width:22px;height:22px}
+  .side-nav button.active{color:var(--ink);background:#eaf3ef;font-weight:700}
+  .side-nav button.active::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+  .nav-badge{top:3px;right:calc(50% - 24px)}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){body[data-tab="leads"] .stats{grid-template-columns:repeat(2,1fr)}}

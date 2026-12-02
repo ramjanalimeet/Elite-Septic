@@ -35,13 +35,25 @@ function render(){
  $('#result-info').textContent=`${filtered.length} leads shown`;
  $('#pipeline').innerHTML=['new','called','scheduled','done'].map(s=>`<button data-pipeline="${s}"><strong>${active.filter(l=>l.status===s).length}</strong><span>${names[s]}</span></button>`).join('');
  $('#recent').innerHTML=active.length?active.slice(0,5).map(l=>`<button class="recent-row" data-edit="${l.id}"><span class="avatar">${esc(l.name.charAt(0))}</span><div><b>${esc(l.name)}</b><p>${esc(l.service)} · ${esc(date(l.created_at))}</p></div><span class="badge ${l.status}">${names[l.status]}</span></button>`).join(''):'<p class="muted" style="margin-top:16px">Your recent requests will appear here.</p>';
- $('#all-list').innerHTML=state.leads.length?state.leads.map(l=>`<tr data-row="${l.id}" tabindex="0"><td class="num">${l.id}</td><td class="name">${esc(l.name)}${l.email?`<small>${esc(l.email)}</small>`:''}</td><td><a href="tel:${esc(l.phone.replace(/[^+\d]/g,''))}">${esc(fmtPhone(l.phone))}</a></td><td>${esc(l.service)}</td><td><span class="badge ${l.status}">${names[l.status]}</span></td><td class="when">${esc(date(l.created_at))}</td></tr>`).join(''):'<tr><td colspan="6" class="muted center">No leads yet.</td></tr>';
- $('#all-total').textContent=`${state.leads.length} lead${state.leads.length===1?'':'s'} in total, newest first.`;
+ const aq=($('#all-search')?.value||'').trim().toLowerCase();const allRows=state.leads.filter(l=>!aq||[l.name,l.phone,fmtPhone(l.phone),l.email,l.service,l.message,l.note,names[l.status]].join(' ').toLowerCase().includes(aq));
+ $('#all-list').innerHTML=allRows.length?allRows.map(l=>`<tr data-row="${l.id}" tabindex="0"><td class="num">${l.id}</td><td class="name">${esc(l.name)}${l.email?`<small>${esc(l.email)}</small>`:''}</td><td><a href="tel:${esc(l.phone.replace(/[^+\d]/g,''))}">${esc(fmtPhone(l.phone))}</a></td><td>${esc(l.service)}</td><td><span class="badge ${l.status}">${names[l.status]}</span></td><td class="when">${esc(date(l.created_at))}</td></tr>`).join(''):`<tr><td colspan="6" class="muted center">${state.leads.length?'No leads match your search.':'No leads yet.'}</td></tr>`;
+ $('#all-total').innerHTML=aq?`<b>${allRows.length}</b> of ${state.leads.length}`:`<b>${state.leads.length}</b> total`;
  $$('[data-filter]').forEach(el=>el.classList.toggle('active',el.dataset.filter===state.filter));
  renderSummary(active);
  document.title=(newCount?`(${newCount}) `:'')+'Leads | Elite Septic Service';
 }
+function renderMonths(){
+ const now=new Date(),months=[];
+ for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({y:d.getFullYear(),m:d.getMonth(),label:d.toLocaleDateString('en-US',{month:'short'}),full:d.toLocaleDateString('en-US',{month:'long',year:'numeric'}),total:0,done:0,spam:0});}
+ state.leads.forEach(l=>{const d=new Date(l.created_at);const b=months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth());if(!b)return;if(l.status==='spam'){b.spam++;return;}b.total++;if(l.status==='done')b.done++;});
+ const max=Math.max(1,...months.map(x=>x.total));const sum=months.reduce((a,x)=>a+x.total,0);
+ $('#months-total').textContent=`${sum} in the last 12 months`;
+ $('#months').innerHTML=months.map((x,i)=>`<div class="mcol${i===11?' is-now':''}" title="${x.full}: ${x.total} lead${x.total===1?'':'s'}"><span class="mval">${x.total||''}</span><span class="mbar"><span style="height:${x.total?Math.max(6,x.total/max*100):0}%"></span></span><span class="mlab">${x.label}</span></div>`).join('');
+ const rows=months.slice().reverse().filter((x,i)=>i<6||x.total);
+ $('#months-table').innerHTML=`<div class="mt-row mt-head"><span>Month</span><span>Leads</span><span>Done</span></div>`+rows.map(x=>`<div class="mt-row"><span>${x.full}</span><b>${x.total}</b><span>${x.done}</span></div>`).join('');
+}
 function renderSummary(active){
+ renderMonths();
  const now=Date.now(),day=864e5,start=new Date();start.setHours(0,0,0,0);
  const since=t=>active.filter(l=>new Date(l.created_at).getTime()>=t).length;
  const wk=new Date(start);wk.setDate(wk.getDate()-((wk.getDay()+6)%7));
@@ -53,7 +65,7 @@ function renderSummary(active){
  const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const max=rows.length?rows[0][1]:1;
  $('#by-service').innerHTML=rows.length?rows.map(([sv,n])=>`<div class="bar"><span class="bar-label">${esc(sv)}</span><span class="bar-track"><span style="width:${Math.max(6,n/max*100)}%"></span></span><b>${n}</b></div>`).join(''):'<p class="muted">No leads yet.</p>';
 }
-function tab(name){state.tab=name;$('#subtitle').textContent={summary:'Summary',leads:'Leads',all:'All leads',settings:'Settings'}[name];['summary','leads','all','settings'].forEach(s=>$(`#${s}-panel`).hidden=s!==name);$$('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));}
+function tab(name){state.tab=name;document.body.dataset.tab=name;window.scrollTo({top:0});$('#subtitle').textContent={summary:'Summary',leads:'Leads',all:'All leads',settings:'Settings'}[name];['summary','leads','all','settings'].forEach(s=>$(`#${s}-panel`).hidden=s!==name);$$('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));}
 function openLead(id){
  state.editing=id?state.leads.find(l=>l.id===Number(id)):null;
  const form=$('#lead-form');form.reset();const l=state.editing;
@@ -84,7 +96,7 @@ $('#lead-form').addEventListener('submit',async e=>{e.preventDefault();const b=e
 $$('[data-signout]').forEach(b=>b.onclick=async()=>{try{await api('/api/logout',{method:'POST',body:'{}'});showLogin();}catch(e){toast(e.message);}});
 document.addEventListener('change',async e=>{const sel=e.target.closest('select[data-status]');if(!sel)return;const l=state.leads.find(x=>x.id===Number(sel.dataset.status));if(!l)return;const prev=l.status;sel.disabled=true;try{const d=await api(`/api/leads/${l.id}`,{method:'PATCH',body:JSON.stringify({status:sel.value,note:l.note})});Object.assign(l,d.lead);render();toast(`${l.name} marked ${names[l.status]}`);}catch(err){sel.value=prev;toast(err.message);}finally{sel.disabled=false;}});
 $('#refresh').onclick=async()=>{try{await load();toast('Leads refreshed');}catch(e){toast(e.message);}};
-$('#export-all').onclick=()=>$('#export').click();
+$('#all-search').oninput=render;
 document.addEventListener('click',e=>{const row=e.target.closest('tr[data-row]');if(row&&!e.target.closest('a'))openLead(row.dataset.row);});
 document.addEventListener('keydown',e=>{const row=e.target.closest?.('tr[data-row]');if(row&&e.key==='Enter')openLead(row.dataset.row);});
 $('#export').onclick=()=>{const fields=['id','name','phone','email','service','status','message','note','created_at'];const csv=rows=>rows.map(v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"').join(',');const blob=new Blob(['\uFEFF'+[csv(fields),...state.leads.map(l=>csv(fields.map(k=>l[k])))].join('\r\n')],{type:'text/csv;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='elite-septic-leads.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);};
@@ -98,7 +110,6 @@ document.addEventListener('click',e=>{
  const call=e.target.closest('a[data-called]');
  if(call){const l=state.leads.find(x=>x.id===Number(call.dataset.called));if(l&&l.status==='new')setTimeout(()=>{if(confirm(`Mark ${l.name} as called?`))setStatus(l.id,'called');},1200);}
 });
-$('#fab-add').onclick=()=>openLead();
 $('#sort').onchange=e=>{state.sort=e.target.value;try{localStorage.setItem('es-sort',state.sort);}catch(_){}render();};
 try{const s=localStorage.getItem('es-sort');if(s){state.sort=s;$('#sort').value=s;}}catch(_){}
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)&&!$('#app').hidden){e.preventDefault();tab('leads');$('#search').focus();}});
@@ -110,3 +121,5 @@ setInterval(stamp,15000);
 setInterval(()=>{if(!document.hidden&&!$('#app').hidden&&!$('#lead-dialog').open)load().catch(()=>{});},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').hidden&&Date.now()-state.loadedAt>20000)load().catch(()=>{});});
 icons();
+
+document.body.dataset.tab=state.tab;
