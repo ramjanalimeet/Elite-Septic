@@ -1,4 +1,4 @@
-"""Shared site data and page chrome (head, header, footer, quote form, dialog)."""
+"""Shared site data and page chrome (head, header, footer, contact form, popup)."""
 from html import escape
 from .icons import icon
 
@@ -211,6 +211,14 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
   <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We never share your details</p>
   <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
 </form>'''
+
+
+KEY_BY_SERVICE = {n: k for _, n, k, _ in SERVICES}
+
+
+def contact_href(service: str = '') -> str:
+    key = KEY_BY_SERVICE.get(service)
+    return f'/contact/?service={key}' if key else '/contact/'
 
 
 def quote_dialog() -> str:
