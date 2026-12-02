@@ -15,14 +15,18 @@ async function api(url,options={}){
  return data;
 }
 function showLogin(){state.leads=[];$('#app').hidden=true;$('#login').hidden=false;}
-async function load(){const d=await api('/api/leads');state.leads=d.leads;$('#login').hidden=true;$('#app').hidden=false;render();}
+let lastData='';
+function busy(){const a=document.activeElement;return $('#lead-dialog').open||(a&&a.matches&&a.matches('#lead-list select,#lead-list input'));}
+async function load(){const d=await api('/api/leads');const sig=JSON.stringify(d.leads);const first=$('#app').hidden;state.leads=d.leads;$('#login').hidden=true;$('#app').hidden=false;if(first||sig!==lastData){if(!first&&busy()){state.pending=true;return;}lastData=sig;render();}}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(state.pending&&!busy()){state.pending=false;lastData=JSON.stringify(state.leads);render();}},0));
+document.addEventListener('close',e=>{if(e.target.id==='lead-dialog'&&state.pending){state.pending=false;lastData=JSON.stringify(state.leads);render();}},true);
 function date(value){const d=new Date(value);return isNaN(d)?value:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
 function monthLead(l){const d=new Date(l.created_at),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}
 function ago(value){const d=new Date(value),m=Math.round((Date.now()-d)/60000);if(isNaN(d))return '';if(m<1)return 'just now';if(m<60)return `${m} min ago`;const h=Math.round(m/60);if(h<24)return `${h} hr${h>1?'s':''} ago`;const days=Math.round(h/24);return days<7?`${days} day${days>1?'s':''} ago`:date(value);}
 function statusSelect(l){return `<label class="status-select ${l.status}"><span class="sr-only">Status for ${esc(l.name)}</span><select data-status="${l.id}">${Object.keys(names).map(k=>`<option value="${k}"${k===l.status?' selected':''}>${names[k]}</option>`).join('')}</select></label>`;}
 function card(l){const tel=esc(l.phone.replace(/[^+\d]/g,''));return `<article class="lead-card st-${l.status}${state.fresh.has(l.id)?' is-fresh':''}" data-id="${l.id}"><div class="lead-head"><div class="avatar">${esc(l.name.charAt(0).toUpperCase())}</div><div class="lead-title"><h3>${esc(l.name)}</h3><p>${esc(l.service)}</p><small title="${esc(date(l.created_at))}">#${l.id} · ${esc(ago(l.created_at))}</small></div>${statusSelect(l)}</div>${l.message?`<div class="message-box">${icon('message')}<p>${esc(l.message)}</p></div>`:''}${l.note?`<div class="note"><b>Note</b>${esc(l.note)}</div>`:''}<div class="card-actions"><a class="act call" href="tel:${tel}" data-called="${l.id}">${icon('phone')}<span>Call</span></a>${l.email?`<a class="act" href="mailto:${esc(l.email)}" title="${esc(l.email)}">${icon('mail')}<span>Email</span></a>`:`<span class="act is-off" aria-disabled="true" title="No email given">${icon('mail')}<span>Email</span></span>`}<a class="act" href="sms:${tel}" title="Message ${esc(l.name)}">${icon('sms')}<span>Message</span></a></div></article>`;}
 function empty(title,message){return `<div class="empty"><span class="stat-icon">${icon('users')}</span><h2>${esc(title)}</h2><p>${esc(message)}</p>${state.leads.length?'':'<button class="primary" data-new>Add your first lead</button>'}</div>`;}
-function render(){
+function render(){lastData=JSON.stringify(state.leads);
  const active=state.leads.filter(l=>l.status!=='spam'), scheduled=active.filter(l=>l.status==='scheduled');
  const newCount=active.filter(l=>l.status==='new').length;$('#new-count').textContent=newCount;$('#called-count').textContent=active.filter(l=>l.status==='called').length;$('#nav-new').textContent=newCount;$('#nav-new').hidden=!newCount;$('#scheduled-count').textContent=scheduled.length;$('#total-count').textContent=active.length;
  $('#all-count').textContent=active.length;$('#month-count').textContent=active.filter(monthLead).length;$('#month-name').textContent=new Date().toLocaleDateString('en-US',{month:'long'});$('#filter-scheduled-count').textContent=scheduled.length;$('#spam-count').textContent=state.leads.length-active.length;
@@ -53,7 +57,7 @@ function renderMonths(){
 function renderSummary(){
  renderMonths();
 }
-function tab(name){state.tab=name;document.body.dataset.tab=name;window.scrollTo({top:0});$('#subtitle').textContent={summary:'Summary',leads:'Leads',all:'All leads',settings:'Settings'}[name];['summary','leads','all','settings'].forEach(s=>$(`#${s}-panel`).hidden=s!==name);$$('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));}
+function tab(name){state.tab=name;document.body.dataset.view=name;window.scrollTo({top:0});$('#subtitle').textContent={summary:'Summary',leads:'Leads',all:'All leads',settings:'Settings'}[name];['summary','leads','all','settings'].forEach(s=>$(`#${s}-panel`).hidden=s!==name);$$('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===name));}
 function openLead(id){
  state.editing=id?state.leads.find(l=>l.id===Number(id)):null;
  const form=$('#lead-form');form.reset();const l=state.editing;
@@ -69,7 +73,6 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button');if(!button)return;
  if(button.dataset.tab)tab(button.dataset.tab);
  if(button.dataset.filter){state.filter=button.dataset.filter;render();}
- if(button.dataset.stat){tab('leads');$('#status-filter').value=['new','called'].includes(button.dataset.stat)?button.dataset.stat:'';state.filter=button.dataset.stat==='scheduled'?'scheduled':'all';render();}
  if(button.dataset.edit)openLead(button.dataset.edit);
  if(button.hasAttribute('data-new')||button.id==='add-lead')openLead();
  if(button.dataset.pipeline){tab('leads');state.filter='all';$('#status-filter').value=button.dataset.pipeline;render();}
@@ -77,7 +80,7 @@ document.addEventListener('click',e=>{
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#login-error').textContent='';try{const f=new FormData(e.target);await api('/api/login',{method:'POST',body:JSON.stringify({password:f.get('password'),remember:f.has('remember')})});e.target.elements.password.value='';await load();}catch(err){$('#login-error').textContent=err.message;}finally{b.disabled=false;}});
 $('#show-password').onclick=()=>{const p=$('#login-form').elements.password;p.type=p.type==='password'?'text':'password';$('#show-password').setAttribute('aria-label',p.type==='password'?'Show password':'Hide password');};
 $('#search').oninput=render;$('#clear-search').onclick=()=>{$('#search').value='';render();};
-$('#filter-toggle').onclick=()=>{const panel=$('#more-filters');panel.hidden=!panel.hidden;$('#filter-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
+$('#filter-toggle').onclick=()=>{const panel=$('#more-filters'),open=panel.hidden||!panel.classList.contains('is-open');$('#filter-toggle').setAttribute('aria-expanded',String(open));if(open){panel.hidden=false;void panel.offsetHeight;panel.classList.add('is-open');}else{panel.classList.remove('is-open');setTimeout(()=>{if(!panel.classList.contains('is-open'))panel.hidden=true;},220);}};
 $('#status-filter').onchange=render;$('#service-filter').onchange=render;$('#reset-filters').onclick=()=>{$('#status-filter').value='';$('#service-filter').value='';$('#search').value='';state.filter='all';render();};
 $('#close-dialog').onclick=()=>$('#lead-dialog').close();
 $('#lead-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$('#form-error').textContent='';try{const d=Object.fromEntries(new FormData(e.target));const l=state.editing;await api(l?`/api/leads/${l.id}`:'/api/leads',{method:l?'PATCH':'POST',body:JSON.stringify(d)});await load();$('#lead-dialog').close();toast(l?'Lead updated':'Lead added');}catch(err){$('#form-error').textContent=err.message;}finally{b.disabled=false;}});
@@ -102,13 +105,13 @@ try{const s=localStorage.getItem('es-sort');if(s){state.sort=s;$('#sort').value=
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)&&!$('#app').hidden){e.preventDefault();tab('leads');$('#search').focus();}});
 // Background refresh: every 60s while the tab is visible, and when it regains focus.
 const _load=load;
-load=async function(){const before=state.known;await _load();const ids=new Set(state.leads.map(l=>l.id));if(before){const added=state.leads.filter(l=>!before.has(l.id));added.forEach(l=>state.fresh.add(l.id));if(added.length){toast(added.length===1?`New lead: ${added[0].name} — ${added[0].service}`:`${added.length} new leads`);render();setTimeout(()=>{added.forEach(l=>state.fresh.delete(l.id));render();},12000);}}state.known=ids;state.loadedAt=Date.now();stamp();};
+load=async function(){const before=state.known;await _load();const ids=new Set(state.leads.map(l=>l.id));if(before){const added=state.leads.filter(l=>!before.has(l.id));added.forEach(l=>state.fresh.add(l.id));if(added.length){toast(added.length===1?`New lead: ${added[0].name} — ${added[0].service}`:`${added.length} new leads`);if(!state.pending)render();setTimeout(()=>{added.forEach(l=>state.fresh.delete(l.id));if(!busy())render();},12000);}}state.known=ids;state.loadedAt=Date.now();stamp();};
 function stamp(){const t=$('#updated-text');if(!t||!state.loadedAt)return;const s=Math.round((Date.now()-state.loadedAt)/1000);t.textContent=s<10?'Updated just now':s<60?`Updated ${s}s ago`:`Updated ${Math.round(s/60)} min ago`;}
 setInterval(stamp,15000);
 setInterval(()=>{if(!document.hidden&&!$('#app').hidden&&!$('#lead-dialog').open)load().catch(()=>{});},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#app').hidden&&Date.now()-state.loadedAt>20000)load().catch(()=>{});});
 icons();
 
-document.body.dataset.tab=state.tab;
+document.body.dataset.view=state.tab;
 
 document.addEventListener('click',e=>{const c=e.target.closest('.lead-card[data-id]');if(!c||e.target.closest('a,button,select,label,.act'))return;openLead(c.dataset.id);});

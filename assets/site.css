@@ -832,3 +832,14 @@ html.dd-sheet-open{overflow:hidden}
   .grid--3>.card:has(.card__ic) .card__body>p{font-size:.8rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .grid--3>.card:has(.card__ic) .card__more{display:none}
 }
+/* bottom sheet: bigger drag handle */
+.dd-list.is-sheet{padding-top:4px}
+.dd-list.is-sheet::before{width:46px;height:5px;margin:8px auto 10px;background:#c5d3ce}
+/* home hero: show the lead text and checklist on phones too */
+@media(max-width:979px){
+  .hero--home .hero__content>.ticks{display:grid}
+  .hero--home .hero__ticks{grid-template-columns:1fr 1fr;gap:8px 12px;margin:14px 0 0;font-size:.86rem}
+  .hero--home .hero__ticks li{gap:7px;line-height:1.3}
+  .hero--home .hero__ticks .i{width:18px;height:18px;padding:3px}
+}
+@media(max-width:360px){.hero--home .hero__ticks{grid-template-columns:1fr}}

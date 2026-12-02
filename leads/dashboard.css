@@ -350,16 +350,16 @@ dialog::backdrop{background:rgba(6,20,19,.55);backdrop-filter:blur(4px)}
   .updated{margin-top:2px}
   /* Add lead sits above the cards, only on the Leads tab */
   .head-actions{display:none}
-  body[data-tab="leads"] .head-actions{display:block}
-  body[data-tab="leads"] .head-actions .primary{min-height:42px;padding:0 16px;box-shadow:0 8px 20px -10px rgba(15,43,41,.55)}
+  body[data-view="leads"] .head-actions{display:block}
+  body[data-view="leads"] .head-actions .primary{min-height:42px;padding:0 16px;box-shadow:0 8px 20px -10px rgba(15,43,41,.55)}
   /* four compact stat cards, only on the Leads tab */
   .stats{display:none}
-  body[data-tab="leads"] .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  body[data-tab="leads"] .stat{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 10px 11px;border-radius:12px}
-  body[data-tab="leads"] .stat-icon{width:28px;height:28px;border-radius:9px}
-  body[data-tab="leads"] .stat-icon svg{width:15px;height:15px}
-  body[data-tab="leads"] .stat strong{font-size:1.25rem}
-  body[data-tab="leads"] .stat-body span{font-size:.68rem;white-space:normal;line-height:1.2}
+  body[data-view="leads"] .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  body[data-view="leads"] .stat{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 10px 11px;border-radius:12px}
+  body[data-view="leads"] .stat-icon{width:28px;height:28px;border-radius:9px}
+  body[data-view="leads"] .stat-icon svg{width:15px;height:15px}
+  body[data-view="leads"] .stat strong{font-size:1.25rem}
+  body[data-view="leads"] .stat-body span{font-size:.68rem;white-space:normal;line-height:1.2}
   .toolbar{margin:0 -14px 8px;padding:8px 14px}
   .filter-row{margin-bottom:12px}
   .months{height:140px;gap:4px}
@@ -379,7 +379,7 @@ dialog::backdrop{background:rgba(6,20,19,.55);backdrop-filter:blur(4px)}
   .nav-badge{top:3px;right:calc(50% - 24px)}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
-@media(max-width:360px){body[data-tab="leads"] .stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){body[data-view="leads"] .stats{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- compact lead cards, neutral borders ---------- */
 .lead-grid{gap:10px}
@@ -413,3 +413,21 @@ dialog::backdrop{background:rgba(6,20,19,.55);backdrop-filter:blur(4px)}
 .lead-card .act.is-off{opacity:.4;cursor:not-allowed;pointer-events:none}
 .lead-card .lead-title small::after{content:" · tap for details";color:#a4b3ae}
 @media(hover:hover){.lead-card:hover{border-color:#c9d6d1}.lead-card .lead-title small::after{content:" · click for details"}}
+
+/* ---------- steadiness ---------- */
+/* Keep the scrollbar's space reserved so switching between short and long tabs never shifts the layout sideways. */
+html{scrollbar-gutter:stable;overflow-y:scroll}
+@supports (scrollbar-gutter:stable){html{overflow-y:auto}}
+/* Tabs keep a stable minimum height so the page doesn't collapse and jump while switching. */
+.main{min-height:100vh}
+/* Filters panel slides open instead of snapping. */
+.more-filters{overflow:hidden;max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0;border-width:0;opacity:0;transition:max-height .2s ease,opacity .15s ease,padding .2s ease,margin .2s ease}
+.more-filters.is-open{max-height:260px;padding-top:14px;padding-bottom:14px;margin-bottom:14px;border-width:1px;opacity:1}
+/* No grey tap flash or bold/size changes on press. */
+button,a,select,label,.lead-card{-webkit-tap-highlight-color:transparent}
+.side-nav button.active{font-weight:inherit}
+.side-nav button .label{font-weight:600}
+.pill,.act,.stat,.lead-card{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+@media (prefers-reduced-motion:reduce){.more-filters{transition:none}}
+/* stat cards are read-only */
+.stat{cursor:default}.stat:hover{border-color:var(--line)}

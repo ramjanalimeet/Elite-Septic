@@ -205,12 +205,40 @@
     const close = (refocus = true) => {
       if (list.hidden) return;
       list.hidden = true;
+      list.style.transform = '';
+      list.style.transition = '';
       wrap.classList.remove('is-open');
       document.documentElement.classList.remove('dd-sheet-open');
       btn.setAttribute('aria-expanded', 'false');
       if (refocus) btn.focus({preventScroll: true});
     };
     wrap.ddClose = close;
+    // Phone bottom sheet: drag it down (from the handle, or when the list is scrolled to the top) to close.
+    let dragY = null, dragDy = 0;
+    list.addEventListener('touchstart', ev => {
+      if (!list.classList.contains('is-sheet')) return;
+      const onHandle = ev.touches[0].clientY - list.getBoundingClientRect().top < 44;
+      if (!onHandle && list.scrollTop > 0) return;
+      dragY = ev.touches[0].clientY; dragDy = 0;
+      list.style.transition = 'none';
+    }, {passive: true});
+    list.addEventListener('touchmove', ev => {
+      if (dragY === null) return;
+      dragDy = Math.max(0, ev.touches[0].clientY - dragY);
+      if (dragDy > 0) { ev.preventDefault(); list.style.transform = `translateY(${dragDy}px)`; }
+    }, {passive: false});
+    const endDrag = () => {
+      if (dragY === null) return;
+      dragY = null;
+      list.style.transition = 'transform .2s ease';
+      if (dragDy > Math.min(120, list.offsetHeight * 0.25)) {
+        list.style.transform = 'translateY(100%)';
+        setTimeout(() => close(false), 180);
+      } else list.style.transform = '';
+      dragDy = 0;
+    };
+    list.addEventListener('touchend', endDrag);
+    list.addEventListener('touchcancel', endDrag);
     const choose = i => {
       select.value = opts[i].dataset.value;
       select.dispatchEvent(new Event('change', {bubbles: true}));
