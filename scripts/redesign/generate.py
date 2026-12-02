@@ -829,6 +829,12 @@ def head_extra(soup: BeautifulSoup) -> str:
     return '\n'.join(out)
 
 
+def tidy(html: str) -> str:
+    """Drop trailing whitespace and blank lines left by empty template slots."""
+    lines = [l.rstrip() for l in html.split('\n')]
+    return '\n'.join(l for l in lines if l) + '\n'
+
+
 def page_shell(soup, path, main_html, preload=None) -> str:
     title = soup.title.string.strip() if soup.title and soup.title.string else 'Elite Septic Service'
     return (head({'title': title, 'extra': head_extra(soup), 'preload': preload}) +
@@ -1103,9 +1109,9 @@ def main():
         path, html = build(f)
         out = ROOT / path.strip('/') / 'index.html' if path != '/' else ROOT / 'index.html'
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html)
+        out.write_text(tidy(html))
         print(f'{path:60s} {len(html) // 1024:4d} KB')
-    (ROOT / '404.html').write_text(build_404())
+    (ROOT / '404.html').write_text(tidy(build_404()))
     print(f'Generated {len(pages)} pages + 404.html')
 
 
