@@ -36,7 +36,7 @@
 .elite-quote-dialog .mirror-form-notice:not(:empty){padding:12px 14px!important;border:1px solid #c9dec7;border-radius:8px;background:#edf6e9;color:#2d5e3e!important;font-size:12px!important;line-height:1.65!important;margin:0 0 20px!important;outline:none}
 .elite-quote-dialog .mirror-form-notice[data-error=true]{background:#fff1eb;border-color:#e5c5b5;color:#8c422e!important}
 html.elite-quote-open{overflow:hidden!important}
-html.elite-quote-open body{position:fixed!important;top:var(--elite-quote-scroll-top,0)!important;width:100%!important;overflow:hidden!important}
+html.elite-quote-open body{position:fixed!important;top:var(--elite-quote-scroll-top,0)!important;width:var(--elite-page-width,100%)!important;overflow:hidden!important}
 /* Inline quote fields receive the same simple, readable focus and spacing refinements. */
 .elite-popup-ready form.frm-fluent-form input.ff-el-form-control,.elite-popup-ready form.frm-fluent-form select.ff-el-form-control,.elite-popup-ready form.frm-fluent-form textarea.ff-el-form-control{border-color:#d7e1d8;border-radius:8px;background:#fcfdfa;min-height:45px;box-shadow:none}
 .elite-popup-ready form.frm-fluent-form .ff-el-input--label label{color:#294b3e;font-weight:600}
@@ -70,3 +70,57 @@ html.elite-quote-open body{position:fixed!important;top:var(--elite-quote-scroll
 @media(prefers-reduced-motion:reduce){.elite-quote-dialog *{transition:none!important;scroll-behavior:auto!important}}
 /* Keep the dismiss control reachable while a short mobile viewport scrolls. */
 .elite-quote-heading{position:sticky;top:0;z-index:2;background:#fff}
+/* Stable page width avoids the sideways jump when the scrollbar is locked. */
+html{scrollbar-gutter:stable}
+.elite-quote-dialog{overflow-x:hidden}
+.elite-quote-dialog[open]::backdrop{animation:elite-backdrop-in .2s ease-out both}
+.elite-quote-dialog.is-closing::backdrop{animation:elite-backdrop-out .16s ease-in both}
+@keyframes elite-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes elite-backdrop-out{from{opacity:1}to{opacity:0}}
+/* Keep native values for submission while presenting a consistent service picker. */
+.elite-service-select{position:relative;min-width:0;display:block;margin-top:7px;font-family:inherit}
+.ff-el-input--content>.elite-service-select{margin-top:0}
+.elite-popup-ready .elite-service-select>select.elite-native-select{position:absolute!important;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important}
+.elite-service-select .elite-service-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:45px;width:100%;margin:0;padding:11px 12px;border:1px solid #dce5dc;border-radius:8px;background:#fbfcfa;box-shadow:none;color:#899b8f;font:inherit;font-size:13px;line-height:1.5;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.elite-service-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:400}
+.elite-service-trigger.has-value{color:#244b3c}
+.elite-service-trigger svg{width:16px;height:16px;flex-shrink:0;transition:transform .16s}
+.elite-service-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.elite-service-select .elite-service-trigger:hover{background:#f8fbf5;border-color:#a6bca9}
+.elite-service-select .elite-service-trigger:focus-visible,.elite-service-select .elite-service-trigger[aria-expanded=true]{outline:none;border-color:#568068;box-shadow:0 0 0 3px #47755a12}
+.elite-service-select .elite-service-trigger[aria-invalid=true]{border-color:#c27b61}
+.elite-service-panel{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:30;min-width:0;padding:6px;background:#fff;border:1px solid #d9e5d8;border-radius:11px;box-shadow:0 10px 28px #11372a25;overflow:hidden;color:#244b3c}
+.elite-service-panel[hidden],.elite-service-option[hidden],.elite-service-empty[hidden],.elite-service-error[hidden]{display:none!important}
+.opens-up .elite-service-panel{top:auto;bottom:calc(100% + 7px)}
+.elite-service-select .elite-service-search{display:block;width:100%;min-height:34px;height:34px;margin:0 0 5px;padding:8px 10px;font-family:inherit;font-size:12px;line-height:1.4;font-weight:400;border:1px solid #e6ece2;border-radius:6px;background:#f6f9f2;color:#244b3c;box-shadow:none;outline:none}
+.elite-service-search::placeholder{color:#91a28f}
+.elite-service-select .elite-service-search:focus{border-color:#9bb69c;box-shadow:none}
+.elite-service-options{position:relative;max-height:var(--elite-list-height,224px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c1d0bc transparent}
+.elite-service-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin:2px 0;padding:8px 9px;border-radius:6px;color:#385746;font-size:12px;font-weight:400;line-height:1.5;cursor:pointer;user-select:none}
+.elite-service-option>span:first-child{min-width:0;white-space:normal}
+.elite-service-option.is-active{background:#eef5e9}
+.elite-service-option[aria-selected=true]{background:#e6f0e1;color:#234b34;font-weight:600}
+.elite-service-check{visibility:hidden;color:#578459;flex-shrink:0;font-size:13px}
+.elite-service-option[aria-selected=true] .elite-service-check{visibility:visible}
+.elite-service-select .elite-service-empty{font-size:11px;line-height:1.6;padding:10px;color:#81917f;margin:0}
+.elite-service-error{display:block;font-size:11px;font-weight:400;color:#9a4c32;line-height:1.5;margin-top:5px}
+@media(max-width:767px){
+ .elite-quote-dialog::backdrop{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+ .elite-service-select .elite-service-trigger{font-size:16px;min-height:47px;padding:11px 12px}
+ .elite-service-select .elite-service-search{font-size:16px;min-height:38px;height:38px}
+ .elite-service-option{font-size:13px;min-height:40px;padding:9px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .elite-quote-dialog[open]::backdrop,.elite-quote-dialog.is-closing::backdrop{animation:none!important}
+ .elite-service-select *{transition:none!important}
+}
+
+.elite-service-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.elite-quote-dialog{scrollbar-width:thin;scrollbar-gutter:stable}
+@media(min-width:922px){
+ body.elite-popup-ready.es-nav-stuck #masthead .menu-link{color:#294b3e!important}
+ body.elite-popup-ready.es-nav-stuck #masthead .menu-link:hover,body.elite-popup-ready.es-nav-stuck #masthead .current-menu-item>.menu-link{color:#b59940!important}
+}
+
+.elite-service-field{min-width:0}

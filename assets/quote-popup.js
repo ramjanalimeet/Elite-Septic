@@ -33,24 +33,80 @@
     </div>`;
   document.body.append(dialog);
   window.EliteForms?.init(dialog.querySelector('form'));
+  dialog.querySelectorAll('select').forEach(select => window.EliteServiceSelect?.enhance(select));
   document.body.classList.add('elite-popup-ready');
   if (/^\/(?:index\.html)?$/.test(location.pathname)) document.body.classList.add('elite-popup-home');
   let trigger = null;
   let scrollPosition = 0;
+  let locked = false;
+  let closing = false;
+  let motion = null;
+  let transition = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function cleanup() {
+    if (!locked) return;
+    locked = false;
+    closing = false;
+    transition++;
+    motion?.cancel(); motion = null;
+    dialog.classList.remove('is-closing');
+    dialog.style.removeProperty('height');
+    const root = document.documentElement;
+    root.classList.remove('elite-quote-open');
+    root.style.removeProperty('--elite-quote-scroll-top');
+    root.style.removeProperty('--elite-page-width');
+    window.scrollTo({top:scrollPosition,behavior:'instant'});
+    if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus({preventScroll:true});
+    else document.querySelector('#masthead button.menu-toggle')?.focus({preventScroll:true});
+    trigger = null;
+  }
+  function finishClose() {
+    if (dialog.open) dialog.close();
+    cleanup();
+  }
   function open(button) {
-    if (dialog.open) return;
+    if (dialog.open && !closing) return;
+    if (closing) finishClose();
     trigger = button;
-    // Collapse a mobile menu behind the modal without changing the desktop navigation.
     const menu = document.querySelector('#masthead button.menu-toggle[aria-expanded="true"]');
     if (menu) menu.click();
     scrollPosition = window.scrollY;
-    document.documentElement.style.setProperty('--elite-quote-scroll-top', `${-scrollPosition}px`);
-    document.documentElement.classList.add('elite-quote-open');
+    const root = document.documentElement;
+    root.style.setProperty('--elite-page-width', document.body.getBoundingClientRect().width + 'px');
+    root.style.setProperty('--elite-quote-scroll-top', `${-scrollPosition}px`);
+    root.classList.add('elite-quote-open');
+    locked = true;
     dialog.showModal();
+    // Keep confirmation/error content inside a stable card instead of recentering it.
+    dialog.style.height = dialog.getBoundingClientRect().height + 'px';
+    if (!reducedMotion.matches) {
+      motion = dialog.animate([
+        {opacity:0,transform:'translate3d(0,12px,0) scale(.985)'},
+        {opacity:1,transform:'translate3d(0,0,0) scale(1)'}
+      ], {duration:220,easing:'cubic-bezier(.2,.75,.25,1)'});
+    }
     if (matchMedia('(min-width: 768px)').matches) dialog.querySelector('input[name=name]').focus({preventScroll:true});
   }
-  function close() { if (dialog.open) dialog.close(); }
+  function close() {
+    if (!dialog.open || closing) return;
+    closing = true;
+    window.EliteServiceSelect?.close();
+    if (reducedMotion.matches) { finishClose(); return; }
+    const ticket = ++transition;
+    const current = getComputedStyle(dialog);
+    const from = {opacity:current.opacity,transform:current.transform};
+    motion?.cancel();
+    dialog.classList.add('is-closing');
+    motion = dialog.animate([from,{opacity:0,transform:'translate3d(0,8px,0) scale(.99)'}],
+      {duration:160,easing:'ease-in',fill:'forwards'});
+    motion.finished.then(() => { if (transition === ticket) finishClose(); }, () => {});
+  }
   dialog.querySelector('.elite-quote-close').addEventListener('click', close);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (window.EliteServiceSelect?.isOpen()) window.EliteServiceSelect.close();
+    else close();
+  });
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
     const focusable = [...dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
@@ -64,14 +120,10 @@
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
   });
-  dialog.addEventListener('close', () => {
-    document.documentElement.classList.remove('elite-quote-open');
-    document.documentElement.style.removeProperty('--elite-quote-scroll-top');
-    window.scrollTo({top:scrollPosition,behavior:'instant'});
-    if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus({preventScroll:true});
-    else document.querySelector('#masthead button.menu-toggle')?.focus({preventScroll:true});
-    trigger = null;
-  });
+  dialog.addEventListener('close', () => { if (!dialog.open) cleanup(); });
+  window.addEventListener('resize', () => {
+    if (locked) document.documentElement.style.setProperty('--elite-page-width', document.documentElement.clientWidth + 'px');
+  }, {passive:true});
   // Leave real contact navigation, phone links, and dedicated booking pages usable.
   function quoteLink(link) {
     if (!link || dialog.contains(link)) return false;

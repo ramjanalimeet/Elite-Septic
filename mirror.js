@@ -5,15 +5,18 @@
     if (!form || initialized.has(form)) return;
     initialized.add(form);
     const booking = form.classList.contains('esb__form');
+    form.classList.remove('ff-form-loading');
     if (!booking) {
       const name = form.elements.namedItem('names_1[first_name]') || form.elements.namedItem('name');
       const phone = form.elements.namedItem('phone');
       const email = form.elements.namedItem('email');
       const service = form.elements.namedItem('dropdown') || form.elements.namedItem('service');
-      if (name) { name.required = true; name.autocomplete = 'name'; }
-      if (phone) { phone.required = true; phone.autocomplete = 'tel'; phone.inputMode = 'tel'; }
+      if (name) { name.required = true; name.autocomplete = 'name'; name.placeholder ||= 'Your full name'; }
+      if (phone) { phone.required = true; phone.autocomplete = 'tel'; phone.inputMode = 'tel'; phone.placeholder ||= '(936) 555-0123'; }
       if (service) service.required = true;
-      if (email) { email.autocomplete = 'email'; if (email.getAttribute('aria-required') === 'true') email.required = true; }
+      const message = form.elements.namedItem('message');
+      if (message) message.placeholder ||= 'Your location, the problem, or a good time to call…';
+      if (email) { email.autocomplete = 'email'; email.placeholder ||= 'you@example.com'; if (email.getAttribute('aria-required') === 'true') email.required = true; }
     }
     const notice = document.createElement('p');
     notice.className = 'mirror-form-notice';
@@ -26,6 +29,8 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       if (sending || !form.reportValidity()) return;
+      const serviceField = form.elements.namedItem('dropdown') || form.elements.namedItem('service');
+      if (serviceField?.eliteSelect && !serviceField.eliteSelect.validate()) return;
       const fields = new FormData(form);
       const value = (...keys) => keys.map(key => fields.get(key)).find(Boolean) || '';
       const payload = {

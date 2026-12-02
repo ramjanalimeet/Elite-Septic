@@ -66,3 +66,10 @@ Public pages load `assets/quote-popup.js` and `assets/quote-popup.css` through t
 On mobile, the homepage's inline quote forms are hidden after the dialog initializes. The transparent header scrolls away rather than becoming a sticky white bar; the bottom call/quote actions remain available. Desktop inline forms and the protected lead dashboard retain their layout.
 
 `mirror.js` exposes an idempotent `EliteForms.init(form)` helper for the generated dialog. It handles required fields, duplicate-submit prevention, in-flight status, confirmation, and errors without discarding details after a failed request.
+
+
+## Service choices and performance
+
+`assets/service-select.js` enhances service fields with a searchable, keyboard-accessible list. The original select value is retained for submission, and `mirror.js` validates the enhanced field. Escape closes the list before closing the dialog. Popup entry/exit uses short opacity/transform animations, preserves page width and scroll position, and respects reduced-motion preferences.
+
+The build replaces the old first-interaction script burst with `assets/site-performance.js`. Legacy widget dependencies initialize in order during idle periods, with work paused while the quote popup is open. Unused WordPress form handlers and speculative page prefetch are omitted; embedded maps load near the viewport. The Contact and homepage booking sections have scoped responsive styles in `assets/contact-sections.css`. The marked composite review-logo strip was removed from the homepage; benefit cards and customer reviews remain.

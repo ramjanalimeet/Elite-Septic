@@ -1,0 +1,39 @@
+/* Scoped to the two form/map sections requested; the rest of the site keeps its design. */
+.elite-contact-section,.elite-booking-section{--padding-top:52px!important;--padding-bottom:58px!important;--gap:15px!important}
+.elite-contact-section .elementor-element-0ad6fd3,.elite-booking-section .elementor-element-42d1e9a2{--gap:28px!important;--align-items:flex-start!important;--margin-top:24px!important;--padding-top:0px!important;--padding-bottom:0px!important}
+.elite-contact-section .elementor-element-79d6112,.elite-booking-section .elementor-element-417e29a{--padding-top:27px!important;--padding-bottom:26px!important;--padding-left:27px!important;--padding-right:27px!important;border:1px solid #e0e8df;border-radius:18px!important;background:#fff!important;box-shadow:0 6px 25px #153c2b05;min-width:0}
+.elite-contact-section .elementor-element-8a45b2b,.elite-booking-section .elementor-element-51d8ab73{min-width:0;--padding-top:0px!important;--padding-bottom:0px!important}
+.elite-contact-section .frm-fluent-form fieldset,.elite-booking-section .frm-fluent-form fieldset{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 13px!important;min-width:0!important}
+.elite-contact-section .frm-fluent-form fieldset>input[type=hidden],.elite-booking-section .frm-fluent-form fieldset>input[type=hidden],.elite-contact-section .frm-fluent-form fieldset>script,.elite-booking-section .frm-fluent-form fieldset>script{display:none!important}
+.elite-contact-section .ff_screen_reader_title,.elite-booking-section .ff_screen_reader_title{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+.elite-contact-section .ff-el-group,.elite-booking-section .ff-el-group,.elite-contact-section .ff-field_container,.elite-booking-section .ff-field_container{margin:0!important;min-width:0}
+.elite-contact-section .ff-t-container,.elite-booking-section .ff-t-container{display:block!important}
+.elite-contact-section .ff-t-cell,.elite-booking-section .ff-t-cell{width:100%!important;padding:0!important}
+.elite-contact-section .ff-el-input--label,.elite-booking-section .ff-el-input--label{margin-bottom:7px!important}
+.elite-contact-section .ff-el-input--label label,.elite-booking-section .ff-el-input--label label{font-size:12px!important;line-height:1.5;color:#315140;font-weight:600!important}
+.elite-contact-section .ff-el-form-control,.elite-booking-section .ff-el-form-control{padding:11px 12px!important;min-height:45px;width:100%!important;max-width:100%;box-sizing:border-box;font-size:13px!important;color:#244b3c;background:#fbfdf9!important;border:1px solid #d7e3d5!important;border-radius:8px!important;box-shadow:none!important}
+.elite-contact-section .ff-el-form-control::placeholder,.elite-booking-section .ff-el-form-control::placeholder{color:#9aa99b!important;opacity:1!important}
+.elite-contact-section .ff-el-form-control:focus,.elite-booking-section .ff-el-form-control:focus{outline:none;border-color:#729570!important;box-shadow:0 0 0 3px #47755a12!important;background:#fff!important}
+.elite-contact-section .ff-el-group:has(textarea[name=message]),.elite-booking-section .ff-el-group:has(textarea[name=message]),.elite-contact-section .ff_submit_btn_wrapper,.elite-booking-section .ff_submit_btn_wrapper{grid-column:1/-1}
+.elite-contact-section textarea.ff-el-form-control,.elite-booking-section textarea.ff-el-form-control{min-height:94px;resize:vertical}
+.elite-contact-section .ff-el-tooltip,.elite-booking-section .ff-el-tooltip{display:none}
+.elite-contact-section .ff-btn-submit,.elite-booking-section .ff-btn-submit{width:100%!important;min-height:47px;padding:12px 16px!important;border-radius:9px!important;border:1px solid #1c4536!important;background:#1c4536!important;color:#fff!important;font-size:13px!important;font-weight:600;box-shadow:none!important;transition:background .15s}
+.elite-contact-section .ff-btn-submit:hover,.elite-booking-section .ff-btn-submit:hover{background:#2b5d45!important}
+.elite-contact-section .ff-btn-submit:disabled,.elite-booking-section .ff-btn-submit:disabled{opacity:.65;cursor:wait}
+.elite-contact-section .mirror-form-notice:not(:empty),.elite-booking-section .mirror-form-notice:not(:empty){padding:12px 14px;border:1px solid #c9dec7;border-radius:8px;background:#edf6e9;color:#2d5e3e!important;font-size:12px!important;line-height:1.65}
+.elite-contact-section .mirror-form-notice[data-error=true],.elite-booking-section .mirror-form-notice[data-error=true]{background:#fff1eb;border-color:#e5c5b5;color:#8c422e!important}
+.elite-contact-section #es-area-map{height:385px!important;min-height:385px!important;border:1px solid #dfe7da;border-radius:16px!important;background:#edf3e8;overflow:hidden;isolation:isolate}
+.elite-booking-section iframe{display:block;width:100%!important;height:385px!important;max-width:100%;border:1px solid #dfe7da!important;border-radius:16px;background:#edf3e8}
+.elite-booking-section .elementor-element-417e29a h3{font-size:24px!important;line-height:1.25;letter-spacing:-.6px}
+.elite-contact-section .elite-service-select,.elite-booking-section .elite-service-select{margin-top:0}
+.elite-map-fallback{display:grid;align-content:center;height:100%;padding:24px;text-align:center;color:#668261;font-size:13px;line-height:1.8}
+.elite-map-fallback a{color:#244b3c;text-decoration:underline}
+@media(max-width:767px){
+ .elite-contact-section,.elite-booking-section{--padding-top:35px!important;--padding-bottom:36px!important;--padding-left:18px!important;--padding-right:18px!important}
+ .elite-contact-section .elementor-element-0ad6fd3,.elite-booking-section .elementor-element-42d1e9a2{--gap:24px!important;--margin-top:16px!important}
+ .elite-contact-section .elementor-element-79d6112,.elite-booking-section .elementor-element-417e29a{--padding-top:22px!important;--padding-bottom:22px!important;--padding-left:20px!important;--padding-right:20px!important;border-radius:15px!important}
+ .elite-contact-section .frm-fluent-form fieldset,.elite-booking-section .frm-fluent-form fieldset{grid-template-columns:minmax(0,1fr);gap:15px!important}
+ .elite-contact-section .ff-el-form-control,.elite-booking-section .ff-el-form-control{font-size:16px!important;min-height:47px}
+ .elite-contact-section #es-area-map{height:310px!important;min-height:310px!important}
+ .elite-booking-section iframe{height:310px!important}
+}
