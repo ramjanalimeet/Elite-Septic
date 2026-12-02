@@ -2,16 +2,30 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f2b29"><title>Leads | Elite Septic Service</title><link rel="icon" href="/wp-content/uploads/2026/09/cropped-Elite-Septic-Service-1-32x32.webp"><link rel="stylesheet" href="/leads/dashboard.css?v=20261202"><script src="/leads/dashboard.js?v=20261202" defer></script></head>
 <body>
 <main id="login" class="login-shell" hidden>
- <form id="login-form" class="login-card">
-  <img class="login-logo" src="/wp-content/uploads/es-hero/logo-solid-640-1784744087.webp" alt="Elite Septic" width="640" height="217">
-  <h1>Welcome back</h1><p>Sign in to manage your leads.</p>
-
-  <label>Password<div class="password-field"><input name="password" type="password" autocomplete="current-password" required autofocus><button type="button" id="show-password" aria-label="Show password" data-icon="eye"></button></div></label>
-  <label class="check"><input type="checkbox" name="remember"> Keep me signed in for 30 days</label>
-  <p id="login-error" class="error" role="alert"></p>
-  <button class="primary" type="submit">Sign in <span data-icon="arrow"></span></button>
-  <small>Private workspace · Elite Septic Service</small>
- </form>
+ <div class="login-wrap">
+  <aside class="login-side" aria-hidden="true">
+   <img class="login-side__logo" src="/wp-content/uploads/2026/07/cropped-cropped-ChatGPT-Image-Jul-21-2026-01_38_48-AM-1-opt.webp" alt="" width="1113" height="371">
+   <div class="login-side__copy">
+    <p class="login-side__kicker">Leads workspace</p>
+    <p class="login-side__title">Every quote request, in one place.</p>
+    <ul class="login-side__list">
+     <li><span data-icon="users"></span>New requests from the website, instantly</li>
+     <li><span data-icon="phone"></span>One tap to call a customer back</li>
+     <li><span data-icon="chart"></span>Track every job from new to done</li>
+    </ul>
+   </div>
+   <p class="login-side__foot">Elite Septic Service · Lufkin, TX</p>
+  </aside>
+  <form id="login-form" class="login-card">
+   <img class="login-logo" src="/wp-content/uploads/es-hero/logo-solid-640-1784744087.webp" alt="Elite Septic" width="640" height="217">
+   <div class="login-head"><span class="login-lock" data-icon="lock"></span><div><h1>Welcome back</h1><p>Enter your password to open the dashboard.</p></div></div>
+   <label>Password<div class="password-field"><span class="pf-ic" data-icon="lock"></span><input name="password" type="password" autocomplete="current-password" placeholder="Your dashboard password" required autofocus><button type="button" id="show-password" aria-label="Show password" data-icon="eye"></button></div></label>
+   <label class="check"><input type="checkbox" name="remember"> Keep me signed in for 30 days</label>
+   <p id="login-error" class="error" role="alert"></p>
+   <button class="primary" type="submit">Sign in <span data-icon="arrow"></span></button>
+   <small class="login-note"><span data-icon="shield"></span>Private &amp; secure · Elite Septic Service</small>
+  </form>
+ </div>
 </main>
 <div id="app" class="workspace" hidden>
  <aside class="sidebar">
