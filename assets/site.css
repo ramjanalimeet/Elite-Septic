@@ -705,9 +705,9 @@ a.contact-tile:hover{border-color:var(--ink)}
 .dd-opt.is-unsure{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;color:var(--muted)}
 .dd-opt.is-unsure>.i:first-child{color:var(--muted)}
 /* phones: bottom sheet */
-.dd-list.is-sheet{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:200;max-height:72vh;padding:8px 10px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:0;box-shadow:0 0 0 100vmax rgba(6,20,19,.5);animation:sheet-in .2s ease-out}
+.dd-list.is-sheet{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:200;max-height:88vh;max-height:88dvh;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 10px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:0;box-shadow:0 0 0 100vmax rgba(6,20,19,.5);animation:sheet-in .2s ease-out}
 .dd-list.is-sheet::before{content:"";display:block;width:40px;height:4px;margin:4px auto 6px;border-radius:4px;background:var(--line-2)}
-.dd-list.is-sheet .dd-opt{padding:14px 12px;font-size:1rem}
+.dd-list.is-sheet .dd-opt{padding:11px 12px;font-size:.98rem;min-height:44px}
 @keyframes sheet-in{from{transform:translateY(30px);opacity:.4}}
 html.dd-sheet-open{overflow:hidden}
 .hero__form .qf,.quote-dialog .qf{overflow:visible}
@@ -797,4 +797,38 @@ html.dd-sheet-open{overflow:hidden}
   .gallery__item{flex:0 0 72%;scroll-snap-align:start}
   .section{padding:44px 0}
   .stats-band__list strong{font-size:1.9rem}
+}
+.dd-list.is-dense .dd-opt{padding:7px 12px;font-size:.93rem}
+.dd-list.is-dense .dd-head{padding:6px 10px 4px}
+.dd-list.is-dense .dd-opt.is-urgent{margin-bottom:2px}.dd-list.is-dense .dd-opt.is-unsure{margin-top:2px}
+
+/* ---------- footer: compact on phones ---------- */
+@media(max-width:767px){
+  .site-footer{padding-top:28px}
+  .footer-contact-bar{margin-bottom:24px;gap:8px}
+  .footer-contact-bar a,.footer-contact-bar div{padding:12px 14px}
+  .fc-ic{width:36px;height:36px}
+  .footer-grid{grid-template-columns:1fr;gap:22px;padding-bottom:20px}
+  .footer-brand{padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .footer-brand p{font-size:.86rem}
+  .brand--light img{height:36px;margin-bottom:12px}
+  .footer-badges{margin:12px 0!important}
+  .footer-h{margin-bottom:8px;font-size:.74rem}
+  .footer-col .footer-links{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .footer-col .footer-links a{padding:7px 0;font-size:.87rem;line-height:1.3}
+  .footer-col:nth-child(4){grid-column:auto}
+  .footer-bottom{padding:16px 0 18px;gap:6px;font-size:.78rem}
+  .hide-sm-text{display:none}
+}
+/* dark panels: readable body text */
+.panel--accent .prose,.panel--accent .prose p,.panel--accent p{color:#cfe0db}
+.panel--accent .prose a,.panel--accent a{color:#fff}
+/* phones: icon cards in two compact columns */
+@media(max-width:599px){
+  .grid--3:has(> .card .card__ic){grid-template-columns:1fr 1fr}
+  .grid--3>.card:has(.card__ic) .card__body{padding:14px}
+  .grid--3>.card:has(.card__ic) .card__ic{width:34px;height:34px;margin-bottom:10px}
+  .grid--3>.card:has(.card__ic) .card__title{font-size:.93rem}
+  .grid--3>.card:has(.card__ic) .card__body>p{font-size:.8rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .grid--3>.card:has(.card__ic) .card__more{display:none}
 }

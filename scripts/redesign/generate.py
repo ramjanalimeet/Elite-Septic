@@ -891,7 +891,7 @@ def render_section(sec: Tag, ctx: dict, n: int) -> str:
 KEEP_META = ('description', 'robots', 'twitter:card', 'twitter:label1', 'twitter:data1')
 
 
-def head_extra(soup: BeautifulSoup) -> str:
+def head_extra(soup: BeautifulSoup, drop_faq: bool = False, extra: str = '') -> str:
     out = []
     for m in soup.head.find_all('meta'):
         if m.get('name') in KEEP_META or (m.get('property') or '').startswith(('og:', 'article:')):
@@ -901,7 +901,11 @@ def head_extra(soup: BeautifulSoup) -> str:
         if rel in ('canonical', 'icon', 'apple-touch-icon', 'prev', 'next'):
             out.append(str(l))
     for s in soup.find_all('script', type='application/ld+json'):
+        if drop_faq and '"FAQPage"' in (s.string or ''):
+            continue
         out.append(f'<script type="application/ld+json">{s.string or ""}</script>')
+    if extra:
+        out.append(extra)
     return '\n'.join(out)
 
 
@@ -911,10 +915,14 @@ def tidy(html: str) -> str:
     return '\n'.join(l for l in lines if l) + '\n'
 
 
-def page_shell(soup, path, main_html, preload=None) -> str:
+def page_shell(soup, path, main_html, preload=None, final=None, head_html=None) -> str:
     title = soup.title.string.strip() if soup.title and soup.title.string else 'Elite Septic Service'
-    return (head({'title': title, 'extra': head_extra(soup), 'preload': preload}) +
-            f'\n<body class="page-{e(path.strip("/").replace("/", "-") or "home")}">\n{header(path)}\n<main id="main">\n{main_html}\n</main>\n{footer(final=not re.search(r'class="section (cta-band|emergency)', main_html[-4000:]))}\n</body>\n</html>\n')
+    if len(title) > 62:  # keep titles from being cut off in search results
+        title = title.replace(' | Elite Septic Service', ' | Elite Septic')
+    if final is None:
+        final = not re.search(r'class="section (cta-band|emergency)', main_html[-4000:])
+    return (head({'title': title, 'extra': head_html if head_html is not None else head_extra(soup), 'preload': preload}) +
+            f'\n<body class="page-{e(path.strip("/").replace("/", "-") or "home")}">\n{header(path)}\n<main id="main">\n{main_html}\n</main>\n{footer(final=final)}\n</body>\n</html>\n')
 
 
 def build_elementor(soup, path) -> str:
@@ -1131,6 +1139,16 @@ def build_contact(soup, path) -> str:
     return page_shell(soup, path, main)
 
 
+def build_home(soup, path) -> str:
+    """Home page uses hand-written copy (scripts/redesign/home.py) with the source's SEO tags."""
+    from .home import build_home_main, faq_schema
+    PAGE['service'], PAGE['path'] = '', '/'
+    rev = next((w for w in soup.find_all(attrs={'data-widget_type': True}) if w.select_one('.ti-review-item')), None)
+    bg = hero_image(str(soup))
+    main = build_home_main(bg, reviews(rev) if rev else '', quote_button, home_stats, home_gallery)
+    return page_shell(soup, path, main, bg, final=False, head_html=head_extra(soup, drop_faq=True, extra=faq_schema()))
+
+
 def build_404() -> str:
     soup = BeautifulSoup('<html><head><title>Page not found | Elite Septic Service</title><meta name="robots" content="noindex"></head><body></body></html>', 'lxml')
     links = ''.join(f'<li><a href="/services/{s}/">{e(n)}{icon("arrow-right")}</a></li>' for s, n, _, _ in SERVICES[:6])
@@ -1146,7 +1164,9 @@ def build(path_file: Path) -> tuple[str, str]:
     path = '/' + str(rel.parent).replace('\\', '/').strip('.') + '/'
     path = path.replace('//', '/')
     soup = BeautifulSoup(path_file.read_text(), 'lxml')
-    if path == '/contact/':
+    if path == '/':
+        html = build_home(soup, path)
+    elif path == '/contact/':
         html = build_contact(soup, path)
     elif path.startswith('/blog/author/'):
         html = build_author(soup, path)
