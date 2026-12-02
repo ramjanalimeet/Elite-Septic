@@ -28,7 +28,7 @@ function card(l){const tel=esc(l.phone.replace(/[^+\d]/g,''));return `<article c
 function empty(title,message){return `<div class="empty"><span class="stat-icon">${icon('users')}</span><h2>${esc(title)}</h2><p>${esc(message)}</p>${state.leads.length?'':'<button class="primary" data-new>Add your first lead</button>'}</div>`;}
 function render(){lastData=JSON.stringify(state.leads);
  const active=state.leads.filter(l=>l.status!=='spam'), scheduled=active.filter(l=>l.status==='scheduled');
- const newCount=active.filter(l=>l.status==='new').length;$('#new-count').textContent=newCount;$('#called-count').textContent=active.filter(l=>l.status==='called').length;$('#nav-new').textContent=newCount;$('#nav-new').hidden=!newCount;$('#scheduled-count').textContent=scheduled.length;$('#total-count').textContent=active.length;
+ const newCount=active.filter(l=>l.status==='new').length;$('#nav-new').textContent=newCount;$('#nav-new').hidden=!newCount;
  $('#all-count').textContent=active.length;$('#month-count').textContent=active.filter(monthLead).length;$('#month-name').textContent=new Date().toLocaleDateString('en-US',{month:'long'});$('#filter-scheduled-count').textContent=scheduled.length;$('#spam-count').textContent=state.leads.length-active.length;
  const current=$('#service-filter').value;const services=[...new Set(state.leads.map(l=>l.service))].sort();$('#service-filter').innerHTML='<option value="">All services</option>'+services.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');$('#service-filter').value=services.includes(current)?current:'';
  const q=$('#search').value.trim().toLowerCase();$('#clear-search').hidden=!q;
@@ -97,8 +97,7 @@ async function setStatus(id,status){const l=state.leads.find(x=>x.id===Number(id
 document.addEventListener('click',e=>{
  const mark=e.target.closest('[data-mark]');if(mark){setStatus(mark.dataset.mark,'called');return;}
  const copy=e.target.closest('[data-copy]');if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>toast('Phone number copied'),()=>toast(copy.dataset.copy));return;}
- const call=e.target.closest('a[data-called]');
- if(call){const l=state.leads.find(x=>x.id===Number(call.dataset.called));if(l&&l.status==='new')setTimeout(()=>{if(confirm(`Mark ${l.name} as called?`))setStatus(l.id,'called');},1200);}
+
 });
 $('#sort').onchange=e=>{state.sort=e.target.value;try{localStorage.setItem('es-sort',state.sort);}catch(_){}render();};
 try{const s=localStorage.getItem('es-sort');if(s){state.sort=s;$('#sort').value=s;}}catch(_){}
