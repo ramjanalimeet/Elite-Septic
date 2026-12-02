@@ -1,4 +1,4 @@
-// Elite Septic Service — navigation, quote dialog and lead forms. No dependencies.
+// Elite Septic Service — navigation, quote popup and the contact form. No dependencies.
 (() => {
   'use strict';
   const PHONE = '(936) 208-3153';
@@ -372,8 +372,12 @@
 
   $$('[data-quote-form]').forEach(enhance);
 
-  /* ---------- quote dialog ---------- */
+  /* ---------- quote popup ----------
+     Every "Free Estimate" / quote button opens the form in a popup.
+     On /contact/ the form is the page, so buttons just jump to it. */
   const dialog = $('#quote-dialog');
+  const onContact = location.pathname.startsWith('/contact');
+  const pageForm = $('main [data-quote-form]');
   if (dialog && typeof dialog.showModal === 'function') {
     const dForm = $('form', dialog);
     let opener = null;
@@ -394,19 +398,21 @@
     document.addEventListener('click', ev => {
       const a = ev.target.closest('[data-quote]');
       if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
-      // On the contact page, the inline form is right there.
-      const inline = $('.contact-layout__form .qf');
-      if (inline && location.pathname.startsWith('/contact')) { ev.preventDefault(); inline.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); inline.querySelector('input')?.focus({preventScroll: true}); return; }
       ev.preventDefault();
       if (nav?.classList.contains('is-open')) setNav(false);
+      const svc = a.dataset.service || '';
+      if (onContact && pageForm) {
+        if (svc && pageForm.setService) pageForm.setService(svc);
+        pageForm.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'});
+        setTimeout(() => pageForm.querySelector('input[name="name"]')?.focus({preventScroll: true}), reduced ? 0 : 450);
+        return;
+      }
       opener = a;
-      if (dForm && dForm.isConnected && dForm.setService) dForm.setService(a.dataset.service || '');
+      if (dForm && dForm.isConnected && dForm.setService) dForm.setService(svc);
       document.documentElement.classList.add('dialog-open');
       mobileBar?.classList.remove('is-visible');
       dialog.showModal();
-      dForm?.lockHeight?.();
-      const target = dialog.querySelector('input[name="name"]');
-      setTimeout(() => target?.focus({preventScroll: true}), 40);
+      setTimeout(() => dialog.querySelector('input[name="name"]')?.focus({preventScroll: true}), 40);
     });
   }
 
