@@ -160,11 +160,14 @@
     const place = () => {
       if (list.hidden || list.classList.contains('is-sheet')) return;
       const r = btn.getBoundingClientRect();
+      // Page may be scaled with CSS zoom: rects are in screen px, styles in CSS px.
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
       const below = innerHeight - r.bottom - 12, above = r.top - 12;
       const up = below < 260 && above > below;
-      const max = Math.min(340, Math.max(160, up ? above : below));
-      Object.assign(list.style, {left: r.left + 'px', width: r.width + 'px', maxHeight: max + 'px',
-        top: up ? 'auto' : (r.bottom + 6) + 'px', bottom: up ? (innerHeight - r.top + 6) + 'px' : 'auto'});
+      const max = Math.min(340 * z, Math.max(160, up ? above : below));
+      const px = v => v / z + 'px';
+      Object.assign(list.style, {left: px(r.left), width: px(r.width), maxHeight: px(max),
+        top: up ? 'auto' : px(r.bottom + 6), bottom: up ? px(innerHeight - r.top + 6) : 'auto'});
     };
     addEventListener('scroll', place, {passive: true, capture: true});
     addEventListener('resize', () => { if (!list.hidden) { if (sheet() !== list.classList.contains('is-sheet')) close(false); else place(); } });
