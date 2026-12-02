@@ -22,10 +22,10 @@ async function body(req) {
  return JSON.parse(raw);
 }
 function leadData(d) {
- const name=clean(d.name,120),phone=clean(d.phone,50),email=clean(d.email,200),service=clean(d.service,150),message=clean(d.message,4000),booking_date=clean(d.booking_date,80);
+ const name=clean(d.name,120),phone=clean(d.phone,50),email=clean(d.email,200),service=clean(d.service,150),message=clean(d.message,4000);
  if(!name||!phone||!service)throw new Error('Name, phone, and service are required.');
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
- return [name,phone,email,service,message,booking_date];
+ return [name,phone,email,service,message];
 }
 export default {
  async fetch(req,env) {
@@ -54,7 +54,7 @@ export default {
   if(d.website)return json({ok:true});
   if(!await limit(env,'submit:'+ip,8,3600))return json({error:'Too many requests. Please call us instead.'},429);
   const values=leadData(d);
-  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message,booking_date) VALUES (?,?,?,?,?,?) RETURNING id').bind(...values).first();
+  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message) VALUES (?,?,?,?,?) RETURNING id').bind(...values).first();
   return json({ok:true,id:row.id},201);
  }
  if(!await authenticated(req,env))return json({error:'Please sign in.'},401);
@@ -69,18 +69,15 @@ export default {
  }
  if(path==='/api/leads'&&req.method==='POST') {
   const d=await body(req),values=leadData(d);
-  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message,booking_date) VALUES (?,?,?,?,?,?) RETURNING *').bind(...values).first();
+  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message) VALUES (?,?,?,?,?) RETURNING *').bind(...values).first();
   return json({lead:row},201);
  }
  const id=path.match(/^\/api\/leads\/(\d+)$/)?.[1];
  if(id&&req.method==='PATCH') {
   const d=await body(req);
   if(!statuses.includes(d.status))return json({error:'Invalid lead status.'},400);
-  const row=await env.DB.prepare("UPDATE leads SET status=?, note=?, booking_date=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? RETURNING *").bind(d.status,clean(d.note,4000),clean(d.booking_date,80),id).first();
+  const row=await env.DB.prepare("UPDATE leads SET status=?, note=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? RETURNING *").bind(d.status,clean(d.note,4000),id).first();
   return row?json({lead:row}):json({error:'Lead not found.'},404);
- }
- if(id&&req.method==='DELETE') {
-  await env.DB.prepare('DELETE FROM leads WHERE id=?').bind(id).run();return json({ok:true});
  }
  return json({error:'Not found.'},404);
  } catch(e) {
