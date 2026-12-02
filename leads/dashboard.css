@@ -406,3 +406,10 @@ dialog::backdrop{background:rgba(6,20,19,.55);backdrop-filter:blur(4px)}
 .lead-card .mark-called svg{width:13px;height:13px}
 .lead-card.is-fresh .lead-title h3::after{background:var(--ink);color:#fff}
 @media(max-width:899px){.lead-card .card-actions .act:not(.call){width:34px}}
+/* three equal actions: Call · Email · Message */
+.lead-card{cursor:pointer}
+.lead-card .card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lead-card .card-actions .act{width:auto!important;padding:0 6px}
+.lead-card .act.is-off{opacity:.4;cursor:not-allowed;pointer-events:none}
+.lead-card .lead-title small::after{content:" · tap for details";color:#a4b3ae}
+@media(hover:hover){.lead-card:hover{border-color:#c9d6d1}.lead-card .lead-title small::after{content:" · click for details"}}
