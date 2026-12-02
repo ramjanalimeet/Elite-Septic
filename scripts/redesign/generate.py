@@ -192,7 +192,9 @@ def desk_only() -> str:
 def quote_button(label: str = 'Get a Free Estimate', service: str = '', cls: str = 'btn--primary', size: str = '') -> str:
     service = service or PAGE['service']
     ds = f' data-service="{e(service)}"' if service else ''
-    return f'<a class="btn {cls}{(" " + size) if size else ""}" href="{e(contact_href(service))}" data-quote{ds}>{e(label)}{icon("arrow-right")}</a>'
+    short = 'Free Estimate' if label == 'Get a Free Estimate' else ('Emergency Help' if 'Emergency' in label else label)
+    return (f'<a class="btn {cls}{(" " + size) if size else ""}" href="{e(contact_href(service))}" data-quote{ds}>'
+            f'<span class="lbl-full">{e(label)}</span><span class="lbl-short">{e(short)}</span>{icon("arrow-right")}</a>')
 
 
 def btn_html(b: dict, primary: bool = True, light: bool = False) -> str:
@@ -310,7 +312,7 @@ def blog_cards(w: Tag) -> str:
                      f'<h3 class="card__title"><a href="{e(a["href"])}">{e(text(a))}</a></h3>'
                      f'{f"<p>{e(text(ex))}</p>" if ex else ""}'
                      f'<span class="card__more">Read the guide {icon("arrow-right")}</span></div></article>')
-    return f'<div class="grid grid--3">{"".join(cards)}</div>'
+    return f'<div class="grid grid--3 grid--posts">{"".join(cards)}</div>'
 
 
 def loc_grid(w: Tag) -> str:
@@ -729,7 +731,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
   <div class="wrap hero__in">
     <div class="hero__content">
       {crumbs}
-      {f'<p class="eyebrow eyebrow--light">{e(eyebrow)}</p>' if eyebrow else ''}
+      {f'<p class="eyebrow eyebrow--light">{e(eyebrow)}</p>' if eyebrow else (f'<p class="hero__pill">{icon("shield")}Locally owned · Licensed &amp; insured · TCEQ certified</p>' if ctx['path'] == '/' else '')}
       <h1>{e(h1)}</h1>
       {''.join(body)}
       {btn_html}
@@ -756,6 +758,34 @@ def is_cta(sec: Tag) -> bool:
     heads = [heading_tag(w)[1] for w in sec.find_all(attrs={'data-widget_type': 'heading.default'})]
     btns = sec.find_all(attrs={'data-widget_type': 'button.default'})
     return len(heads) == 1 and bool(btns) and len(sec.find_all(attrs={'data-widget_type': True})) <= 9
+
+
+GALLERY = [
+    ('/wp-content/uploads/2026/07/Elite-septic-installation-opt-1024x670.webp', 'Concrete septic tank being set during a new installation', 'New installation'),
+    ('/wp-content/uploads/2026/10/Technician-Diagnosing-Septic-Access-Riser-new-opt-1024x573.webp', 'Technician diagnosing a septic access riser', 'Repair diagnosis'),
+    ('/wp-content/uploads/2026/10/Elite-Septic-owner-measuring-sludge-levels-during-a-septic-tank-inspection-at-an-East-Texas-home-opt-1024x573.webp', 'Measuring sludge levels during a septic inspection', 'Tank inspection'),
+    ('/wp-content/uploads/2026/09/Sewer-line-repair-opt-1024x669.webp', 'Sewer line being repaired in an open trench', 'Sewer line repair'),
+    ('/wp-content/uploads/2026/10/Septic-Tank-Installation-in-Progress-1-opt-1024x573.webp', 'Septic tank installation in progress', 'Tank installation'),
+    ('/wp-content/uploads/2026/08/Elite-septic-team-opt-1024x477.webp', 'The Elite Septic crew in front of a service truck', 'Our local crew'),
+]
+
+
+def home_stats() -> str:
+    items = [('10+', 'Years serving East Texas'), ('4.8★', 'Rating on Google'), ('8', 'Cities &amp; counties covered'), ('24/7', 'Emergency response')]
+    li = ''.join(f'<li><strong>{n}</strong><span>{t}</span></li>' for n, t in items)
+    return f'''<section class="stats-band" aria-label="Elite Septic by the numbers"><div class="wrap">
+  <ul class="stats-band__list">{li}</ul>
+</div></section>'''
+
+
+def home_gallery() -> str:
+    figs = ''.join(f'<figure class="gallery__item"><img src="{src}" alt="{e(alt)}" loading="lazy" decoding="async" width="1024" height="600">'
+                   f'<figcaption>{e(cap)}</figcaption></figure>' for src, alt, cap in GALLERY if local_exists(src))
+    return f'''<section class="section section--gallery"><div class="wrap">
+  <div class="section-head section-head--row"><div><p class="eyebrow">Recent work</p><h2>Real jobs across East Texas</h2></div>
+  <a class="text-link" href="/services/">See every service {icon("arrow-right")}</a></div>
+  <div class="gallery">{figs}</div>
+</div></section>'''
 
 
 def render_cta(sec: Tag, ctx) -> str:
@@ -907,7 +937,13 @@ def build_elementor(soup, path) -> str:
             continue
         if is_trust_image(sec) or (i == 1 and is_trust_grid(sec)):
             continue
-        out.append(render_section(sec, ctx, i))
+        html = render_section(sec, ctx, i)
+        out.append(html)
+        if path == '/':
+            if 'Locally Owned Septic Company' in html:
+                out.append(home_stats())
+            elif 'Services We Provide' in html:
+                out.append(home_gallery())
     return page_shell(soup, path, '\n'.join(out), bg)
 
 

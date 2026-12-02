@@ -43,6 +43,17 @@ npm ci
 npm run deploy -- --dry-run
 ```
 
+### Out-of-order deploy guard
+
+Cloudflare can finish a queued build late, after a newer one. A plain `wrangler deploy` would then put older code live. `npm run deploy` runs `scripts/deploy.mjs` instead:
+
+- Every production deploy is tagged with its commit time (`--tag commit-<unix time>`) and a short message.
+- Before deploying, the script reads the live version's tag. If the live code came from a newer commit, it skips the deploy and logs why.
+- If it can't read the live version (no tag yet, an API error, unexpected output), it deploys normally.
+- `FORCE_DEPLOY=1 npm run deploy` skips the check, for example to roll back on purpose.
+
+Recommended Cloudflare setting: Worker → Settings → Builds, untick **Builds for non-production branches**. Preview builds of feature branches otherwise share the build queue and can delay production builds.
+
 ## Contact form
 
 The contact form appears inline on every page on desktop and tablet. On phones (under 768px) only Home and Contact keep the inline form; other pages hide it (`desk-only`) and show a simple "Get a Free Estimate" button (`mobile-only`). All Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup; on `/contact/` they jump to the page form instead. Name, phone and service (a styled dropdown that becomes a bottom sheet on phones) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
