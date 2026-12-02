@@ -627,3 +627,8 @@ a.contact-tile:hover{border-color:var(--ink);transform:translateY(-2px)}
 .panel--note{margin-top:clamp(20px,3vw,28px);border-left:4px solid var(--accent)}
 .panel--note h3{margin-top:0}
 @media(max-width:599px){.trust__ic{width:36px;height:36px}.trust__list li{gap:10px}}
+.section--tight{padding:clamp(28px,4vw,40px) 0}
+.author-note{display:flex;align-items:center;gap:18px;max-width:860px;margin:0 auto;padding:18px 22px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.author-note img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+.author-note .prose{color:var(--muted);font-size:.98rem}
+@media(max-width:520px){.author-note{flex-direction:column;align-items:flex-start}}

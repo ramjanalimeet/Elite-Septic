@@ -340,6 +340,13 @@ def widget_html(w: Tag, ctx: dict, light=False) -> str:
             ctx['h1'] = True
         return f'<{tag} class="h-{tag}">{heading_html(w)}</{tag}>'
     if t == 'text-editor':
+        imgs = w.find_all('img')
+        if len(imgs) == 1 and 0 < len(text(w)) < 320 and int(imgs[0].get('width') or 999) <= 160:
+            src = fix_img_src(imgs[0].get('src') or '')
+            body = BeautifulSoup(str(w), 'lxml')
+            body.find('img').decompose()
+            photo = f'<img src="{e(src)}" alt="{e(imgs[0].get("alt", ""))}" width="64" height="64" loading="lazy">' if src else ''
+            return f'<div class="author-note">{photo}<div class="prose">{rich(body.body)}</div></div>'
         return f'<div class="prose">{rich(w)}</div>' if text(w) or w.find('img') else ''
     if t == 'icon-list':
         return iconlist(w, light)
@@ -797,6 +804,8 @@ def render_section(sec: Tag, ctx: dict, n: int) -> str:
   <div class="faq-layout__body">{body}</div></div></section>'''
     head_html, rest = section_head(nodes, ctx)
     body = render_nodes(rest, ctx)
+    if not head_html and body.startswith('<div class="author-note">') and body.count('author-note') == 1:
+        return f'<section class="section section--tight {bg}"><div class="wrap">{body}</div></section>'
     centered = ' section--center' if head_html and ('class="grid' in body[:400] or 'reviews' in body[:200] or 'stats' in body[:100]) else ''
     return f'<section class="section {bg}{centered}"><div class="wrap">{head_html}{body}</div></section>'
 
