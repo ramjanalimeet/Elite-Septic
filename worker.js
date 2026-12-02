@@ -79,9 +79,6 @@ export default {
   const row=await env.DB.prepare("UPDATE leads SET status=?, note=?, booking_date=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? RETURNING *").bind(d.status,clean(d.note,4000),clean(d.booking_date,80),id).first();
   return row?json({lead:row}):json({error:'Lead not found.'},404);
  }
- if(id&&req.method==='DELETE') {
-  await env.DB.prepare('DELETE FROM leads WHERE id=?').bind(id).run();return json({ok:true});
- }
  return json({error:'Not found.'},404);
  } catch(e) {
  if(e instanceof SyntaxError)return json({error:'Invalid request.'},400);

@@ -49,7 +49,14 @@ Every page has a two-step quote form: tap a service, then enter name and phone (
 
 ## Lead dashboard
 
-`/leads/` is a responsive dashboard with protected APIs, Cloudflare D1 storage, search, status/service filters, notes, booking dates, manual lead entry, deletion, and CSV export. Public quote and booking forms send requests to `/api/submissions`. The production inbox starts empty; local test data is not published.
+`/leads/` is a responsive dashboard backed by protected APIs and Cloudflare D1. On desktop it has a sidebar; on phones, a bottom tab bar.
+
+- **Leads:** cards with call/email buttons, a one-tap status menu (New, Called, Scheduled, Done, Spam), notes and preferred booking dates.
+- **All leads:** one simple list of every lead, newest first, with CSV export. Click a row to open it.
+- **Summary, Bookings, Settings:** pipeline counts, upcoming work and account details.
+- Search, filters and manual lead entry are available. Leads cannot be deleted: there is no delete button and the API has no delete route. Mark unwanted requests as Spam instead.
+
+Public quote and booking forms send requests to `/api/submissions`. The production inbox starts empty; local test data is not published.
 
 Run the dashboard locally:
 

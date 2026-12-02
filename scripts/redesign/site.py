@@ -118,44 +118,46 @@ def header(path: str) -> str:
 def footer(final: bool = True) -> str:
     areas = ''.join(f'<li><a href="{h}">{e(n)}</a></li>' for n, h, _ in AREAS)
     cta = f'''<section class="final-cta">
-  <div class="wrap final-cta__in">
-    <div>
-      <p class="eyebrow eyebrow--light">Free estimates · Flat-rate pricing</p>
-      <h2>Septic problem? Talk to a local tech today.</h2>
-      <p>Tell us what is going on and we will call you back, usually the same day. Emergencies are answered 24/7.</p>
-    </div>
-    <div class="final-cta__actions">
-      <a class="btn btn--primary btn--lg" href="/contact/" data-quote>Get My Free Estimate {icon("arrow-right")}</a>
-      <a class="btn btn--ghost-light btn--lg" href="{TEL}">{icon("phone")}{PHONE}</a>
+  <div class="wrap">
+    <div class="final-cta__card">
+      <div class="final-cta__text">
+        <p class="eyebrow">Free estimates · Flat-rate pricing</p>
+        <h2>Septic problem? Talk to a local tech today.</h2>
+        <p>Tell us what is going on and we will call you back, usually the same day. Emergencies are answered 24/7.</p>
+      </div>
+      <div class="final-cta__actions">
+        <a class="btn btn--dark btn--lg" href="/contact/" data-quote>Get my free estimate {icon("arrow-right")}</a>
+        <a class="btn btn--outline btn--lg" href="{TEL}">{icon("phone")}{PHONE}</a>
+      </div>
     </div>
   </div>
 </section>''' if final else ''
     return cta + f'''<footer class="site-footer">
   <div class="wrap">
+    <ul class="footer-contact-bar">
+      <li><a href="{TEL}"><span class="fc-ic">{icon("phone")}</span><span><small>Call or text · 24/7</small><strong>{PHONE}</strong></span></a></li>
+      <li><a href="mailto:{EMAIL}"><span class="fc-ic">{icon("mail")}</span><span><small>Email us</small><strong>{EMAIL}</strong></span></a></li>
+      <li><div><span class="fc-ic">{icon("clock")}</span><span><small>Office hours</small><strong>Mon–Sat, 8am–6pm</strong></span></div></li>
+    </ul>
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand brand--light" href="/" aria-label="Elite Septic Service home"><img src="{LOGO_LIGHT}" alt="Elite Septic" width="1113" height="371" loading="lazy"></a>
         <p>Locally owned septic installation, repair, inspection and maintenance for Lufkin, Jasper and six East Texas counties.</p>
-        <ul class="footer-contact">
-          <li><a href="{TEL}">{icon("phone")}{PHONE}</a></li>
-          <li><a href="mailto:{EMAIL}">{icon("mail")}{EMAIL}</a></li>
-          <li>{icon("clock")}<span>Emergencies 24/7 · Office Mon–Sat, 8am–6pm</span></li>
-          <li>{icon("pin")}<span>Based in Lufkin, TX</span></li>
-        </ul>
+        <p class="footer-badges"><span>{icon("shield")}Licensed &amp; insured</span><span>{icon("star")}4.8 on Google</span></p>
         <a class="footer-social" href="{FACEBOOK}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Facebook">{icon("facebook")}</a>
       </div>
-      <div><h2 class="footer-h">Services</h2><ul class="footer-links">{_service_links()}</ul></div>
-      <div><h2 class="footer-h">Service Areas</h2><ul class="footer-links">{areas}<li><a href="/service-areas/">All service areas</a></li></ul></div>
-      <div><h2 class="footer-h">Company</h2><ul class="footer-links">
+      <nav class="footer-col" aria-label="Services"><h2 class="footer-h">Services</h2><ul class="footer-links">{_service_links()}</ul></nav>
+      <nav class="footer-col" aria-label="Service areas"><h2 class="footer-h">Service Areas</h2><ul class="footer-links">{areas}<li><a href="/service-areas/">All service areas</a></li></ul></nav>
+      <nav class="footer-col" aria-label="Company"><h2 class="footer-h">Company</h2><ul class="footer-links">
         <li><a href="/about/">About us</a></li><li><a href="/blog/">Septic guides</a></li><li><a href="/contact/">Contact</a></li><li><a href="/bookings/">Book online</a></li>
       </ul>
       <h2 class="footer-h footer-h--spaced">Legal</h2><ul class="footer-links">
         <li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms-of-use/">Terms of Use</a></li><li><a href="/accessibility-statement/">Accessibility</a></li><li><a href="/cookie-policy/">Cookie Policy</a></li>
-      </ul></div>
+      </ul></nav>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Elite Septic Service. All rights reserved.</p>
-      <p>Licensed &amp; insured · TCEQ licensed installer, site evaluator &amp; maintenance provider</p>
+      <p>© 2026 Elite Septic Service. All rights reserved. · TCEQ licensed installer, site evaluator &amp; maintenance provider</p>
+      <p class="footer-credit">Developer &amp; SEO Manager: <a href="https://ramjanaliakash.com/" target="_blank" rel="noopener">Ramjan Ali Akash</a></p>
     </div>
   </div>
 </footer>
@@ -192,35 +194,42 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     _uid[0] += 1
     u = f'q{_uid[0]}'
     title = title or 'Get a free estimate'
-    sub = sub or 'Takes 30 seconds. We call back fast — usually the same day.'
+    sub = sub or 'Takes 30 seconds. Just your name and number.'
     start = ' data-start="2"' if service else ''
-    return f'''<form class="qf qf--{variant}" action="/contact/" method="post" data-quote-form{start} novalidate>
+    h1 = ' hidden' if service else ''
+    h2 = '' if service else ' hidden'
+    on2 = ' class="is-on"' if service else ''
+    return f'''<form class="qf qf--{variant} is-enhanced" action="/contact/" method="post" data-quote-form{start} novalidate>
   <div class="qf-head">
     <p class="qf-title">{e(title)}</p>
     <p class="qf-sub">{e(sub)}</p>
-    <ol class="qf-steps" aria-hidden="true"><li class="is-on"><span>1</span>Service</li><li><span>2</span>Your details</li></ol>
+    <ol class="qf-steps" aria-hidden="true"><li class="is-on"><span>1</span>Service</li><li{on2}><span>2</span>Your details</li></ol>
   </div>
-  <fieldset class="qf-step" data-step="1">
+  <fieldset class="qf-step" data-step="1"{h1}>
     <legend class="qf-legend">What do you need help with?</legend>
     <div class="qf-chips">{_chips(service)}</div>
     <p class="qf-error" data-error-for="service" hidden>Please choose a service (or “Not sure”).</p>
+    <p class="qf-hint">Tap one to continue — next we just need your name and number.</p>
   </fieldset>
-  <fieldset class="qf-step" data-step="2">
+  <fieldset class="qf-step" data-step="2"{h2}>
     <legend class="qf-legend">Where should we call you back?</legend>
-    <div class="qf-picked" data-picked hidden><span>{icon("check-circle")}<span data-picked-name></span></span><button type="button" class="qf-link" data-change>Change</button></div>
+    <div class="qf-picked" data-picked{"" if service else " hidden"}><span>{icon("check-circle")}<span data-picked-name>{e(service)}</span></span><button type="button" class="qf-link" data-change>Change</button></div>
     <div class="qf-row">
       <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
         <input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Jane Smith" maxlength="120"></div>
       <div class="field"><label for="{u}-phone">Phone <span class="req" aria-hidden="true">*</span></label>
         <input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div>
     </div>
-    <div class="field"><label for="{u}-email">Email <span class="opt">(optional)</span></label>
-      <input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div>
-    <div class="field"><label for="{u}-msg">Address or details <span class="opt">(optional)</span></label>
-      <textarea id="{u}-msg" name="message" rows="2" maxlength="4000" placeholder="e.g. Lufkin · alarm going off · best time to call"></textarea></div>
+    <details class="qf-more">
+      <summary>{icon("message")}Add email or details <span class="opt">(optional)</span></summary>
+      <div class="field"><label for="{u}-email">Email</label>
+        <input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div>
+      <div class="field"><label for="{u}-msg">Address or what’s happening</label>
+        <textarea id="{u}-msg" name="message" rows="2" maxlength="4000" placeholder="e.g. Lufkin · alarm going off · best time to call"></textarea></div>
+    </details>
     <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Get My Free Estimate</span>{icon("arrow-right")}</button>
-    <p class="qf-assure">{icon("lock")}No obligation · No spam · Your details stay with us</p>
+    <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We call back, usually same day</p>
   </fieldset>
   <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
 </form>'''

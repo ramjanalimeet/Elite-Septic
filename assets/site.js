@@ -152,6 +152,24 @@
     };
     if (steps.length) go(form.dataset.start === '2' && service() ? 2 : 1, false);
 
+    // Keep the card the same height on both steps so the page never jumps.
+    form.lockHeight = () => {
+      if (!steps.length || !form.offsetParent) return;
+      form.style.minHeight = '';
+      const shown = steps.find(st => !st.hidden);
+      const more = $('.qf-more', form);
+      const wasOpen = more?.open;
+      if (more) more.open = false;
+      let h = 0;
+      steps.forEach(st => { steps.forEach(x => { x.hidden = x !== st; }); h = Math.max(h, form.offsetHeight); });
+      steps.forEach(x => { x.hidden = x !== shown; });
+      if (more) more.open = wasOpen;
+      form.style.minHeight = h + 'px';
+    };
+    (document.fonts?.ready || Promise.resolve()).then(() => form.lockHeight());
+    let rt;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => form.lockHeight(), 150); }, {passive: true});
+
     $$('input[name="service"]', form).forEach(r => r.addEventListener('change', () => {
       if (serviceErr) serviceErr.hidden = true;
       if (steps.length) setTimeout(() => go(2), reduced ? 0 : 140);
@@ -188,7 +206,7 @@
       let bad = null;
       if (!name.value.trim()) { fieldError(name, 'Please enter your name.'); bad ||= name; }
       if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
-      if (email && !emailOk(email.value.trim())) { fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
+      if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
       if (bad) { bad.focus(); return; }
 
       const fd = new FormData(form);
@@ -240,6 +258,7 @@
       <p>${booking ? `Your preferred day${when ? ' (' + when + ')' : ''} is noted.` : 'We’ve got your details.'} Here’s what happens next:</p>
       <ol><li>A local tech reviews your request.</li><li>We call you back${booking ? ' to confirm the time' : ' — usually the same day'}.</li><li>You get a flat-rate price in writing before any work.</li></ol>
       <p>Can’t wait? <a href="${TEL}"><strong>Call ${PHONE}</strong></a></p>`;
+    form.style.minHeight = '';
     form.replaceChildren(box);
     box.focus({preventScroll: true});
     box.scrollIntoView({block: 'nearest', behavior: reduced ? 'auto' : 'smooth'});
@@ -279,6 +298,7 @@
       document.documentElement.classList.add('dialog-open');
       mobileBar?.classList.remove('is-visible');
       dialog.showModal();
+      dForm?.lockHeight?.();
       const target = a.dataset.service ? dialog.querySelector('input[name="name"]') : dialog.querySelector('input[name="service"]');
       setTimeout(() => target?.focus({preventScroll: true}), 40);
     });

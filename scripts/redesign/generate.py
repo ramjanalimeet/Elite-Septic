@@ -740,9 +740,27 @@ def render_cta(sec: Tag, ctx) -> str:
     ticks = ''.join(iconlist(w, light=True) for w in ws if wtype(w) == 'icon-list')
     btns = buttons_html([button(w) for w in ws if wtype(w) == 'button'], light=True)
     urgent = 'emergency' in h.lower()
-    return f'''<section class="section cta-band{" cta-band--urgent" if urgent else ""}">
+    if urgent:
+        return f'''<section class="section emergency">
+  <div class="wrap emergency__in">
+    <div class="emergency__text">
+      <p class="emergency__badge"><span class="emergency__dot" aria-hidden="true"></span>24/7 emergency line</p>
+      <h2>{e(h)}</h2>{paras}
+      <ul class="emergency__signs">
+        <li>{icon("alert")}Sewage backing up indoors</li><li>{icon("alert")}Alarm that won’t stop</li><li>{icon("alert")}Wet, smelly ground over the tank</li>
+      </ul>
+    </div>
+    <div class="emergency__card">
+      <p class="emergency__card-label">Call now — a real person answers</p>
+      <a class="emergency__phone" href="{TEL}">{icon("phone")}{PHONE}</a>
+      <p class="emergency__note">{icon("clock")}Day or night · often on site the same day</p>
+      <a class="btn btn--outline btn--block" href="/contact/" data-quote data-service="Emergency Septic Service">Or request a call-back{icon("arrow-right")}</a>
+    </div>
+  </div>
+</section>'''
+    return f'''<section class="section cta-band">
   <div class="wrap cta-band__in">
-    <div class="cta-band__text">{f'<span class="cta-band__ic">{icon("alert")}</span>' if urgent else ''}<h2>{e(h)}</h2>{paras}{ticks}</div>
+    <div class="cta-band__text"><h2>{e(h)}</h2>{paras}{ticks}</div>
     <div class="cta-band__actions">{btns}</div>
   </div>
 </section>'''
@@ -838,7 +856,7 @@ def tidy(html: str) -> str:
 def page_shell(soup, path, main_html, preload=None) -> str:
     title = soup.title.string.strip() if soup.title and soup.title.string else 'Elite Septic Service'
     return (head({'title': title, 'extra': head_extra(soup), 'preload': preload}) +
-            f'\n<body class="page-{e(path.strip("/").replace("/", "-") or "home")}">\n{header(path)}\n<main id="main">\n{main_html}\n</main>\n{footer(final="cta-band" not in main_html[-4000:])}\n</body>\n</html>\n')
+            f'\n<body class="page-{e(path.strip("/").replace("/", "-") or "home")}">\n{header(path)}\n<main id="main">\n{main_html}\n</main>\n{footer(final=not re.search(r'class="section (cta-band|emergency)', main_html[-4000:]))}\n</body>\n</html>\n')
 
 
 def build_elementor(soup, path) -> str:
