@@ -81,13 +81,19 @@ Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The d
 
 Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads.
 
-### New lead email notifications
+### Resend notifications and info inbox
 
-New website submissions and manually added leads send a branded notification to `LEAD_EMAIL_TO` (`raakashofficial@gmail.com`) from `LEAD_EMAIL_FROM` (`leads@elitesepticservice.net`). The `LEAD_EMAIL` binding is restricted to that verified recipient. Email Routing must be enabled for the sender domain, and the destination must be verified in Cloudflare.
+New website submissions and manually added leads send notifications from `info@elitesepticservice.net` to `LEAD_EMAIL_TO` (currently `raakashofficial@gmail.com`) through Resend. The compact HTML and plain-text messages include customer details, service, message, East Texas receipt time, call/email actions and the dashboard link. Email Now opens an editable personalized reply draft in the user's email app. Sending from the info address itself requires replying through the Resend Inbox or configuring that address in the email app.
 
-The message contains the customer contact details, requested service, message, East Texas receipt time, call and email actions side by side, and a full-width dashboard action below them. Email Now opens a blank compose window addressed to the customer, without prefilled subject or body. The action is disabled when the customer did not provide an email address. When a customer provides an email address, Reply-To points to the customer. Both HTML and plain-text bodies are included; customer content is escaped in HTML. The notification uses a minimal white layout with simple contact links and a text heading, without promotional banners, coloured buttons, logos, or image attachments. Gmail controls inbox categories; this layout cannot guarantee placement in Primary. Each lead has a unique subject containing its lead number, customer name and service, plus a unique delivery reference; messages are not sent with reply/thread headers. Long messages show a 320-character preview linking to the dashboard; the plain-text alternative retains the full message.
+The verified Resend domain has click and open tracking disabled. Gmail decides inbox categories; using Resend does not guarantee Primary placement. Keep `RESEND_API_KEY` in encrypted Worker secrets. The notification binding formerly used for Cloudflare sending is no longer needed in production.
 
-Apply D1 migrations before deploying this feature:
+The `info@elitesepticservice.net` Resend Inbox is connected through an address-specific Cloudflare Email Routing rule to its Resend-provisioned receiving address, preserving the existing domain MX records. The Resend Inbox ID is configured in `RESEND_INBOX_ID`. Other inboxes on the same Resend account are ignored by this application's webhook.
+
+`POST /api/resend/inbox` verifies the raw webhook body using `RESEND_WEBHOOK_SECRET`, checks a five-minute timestamp window, and only handles inbound email events for the configured inbox. It forwards original messages and attachments to `LEAD_EMAIL_TO` through Resend's native forwarding API. Spam/trash events are ignored. A D1 processing lease, a persistent sent marker, and provider idempotency keys protect against duplicate forwards. Failures return a retryable response to Resend.
+
+Resend's inbox agent is configured to prepare concise personalized reply drafts only. It does not send replies automatically; a human reviews and sends them in the Resend Inbox.
+
+Apply D1 migrations before deploying:
 
 ```sh
 npx wrangler d1 migrations apply elite-septic-leads --remote
@@ -95,6 +101,4 @@ npm test
 npm run deploy
 ```
 
-The lead and its notification job are stored in one D1 transaction. Sending happens in the background so mail delivery does not delay the form response. A five-minute cron retries delivery failures with backoff up to six hours; a processing lease prevents simultaneous request/cron sends. Successfully sent jobs are not sent again in normal processing. Delivery is at least once: a process interruption after provider acceptance but before the sent marker can produce a duplicate. Spam leads are excluded from pending delivery. Existing historical leads are not emailed by the migration.
-
-For local testing, use the same commands with `--local` migrations and `wrangler dev`; Miniflare captures email without delivering it. `node --test tests/lead-email.test.mjs` checks the template, transactions, retry handling, concurrent processors, spam exclusion, and form behavior during email failures.
+Lead records and notification jobs are stored in one D1 transaction. Sending runs in the background; a five-minute cron retries failures with backoff up to six hours. A lease prevents concurrent sends. Resend notifications use a stable per-lead idempotency key and payload for retries. Existing historical leads are not emailed by the migrations. Tests cover authentication, template escaping, mailto drafts, transaction rollback, retries, webhook signatures, cross-inbox isolation, forwarding duplicates, and provider payloads.

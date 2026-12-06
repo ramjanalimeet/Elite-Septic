@@ -1,3 +1,4 @@
+import { handleResendInbox } from './lib/resend-inbox.mjs';
 import { saveLead, scheduleLeadEmail, sendPendingLeadEmails } from './lib/lead-email.mjs';
 const enc = new TextEncoder();
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -35,6 +36,7 @@ export default {
  async fetch(req,env,ctx) {
  const url=new URL(req.url), path=url.pathname.replace(/\/$/,'');
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);
+ if(path==='/api/resend/inbox')return handleResendInbox(req,env);
  if(!env.DB)return json({error:'Lead storage is not configured.'},503);
  const mutation=!['GET','HEAD'].includes(req.method);
  if(mutation&&req.headers.get('Origin')!==url.origin)return json({error:'Invalid request origin.'},403);

@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
-import { leadEmail, saveLead, sendPendingLeadEmails } from '../lib/lead-email.mjs';
+import { leadEmail, customerReply, saveLead, sendPendingLeadEmails } from '../lib/lead-email.mjs';
 
 const migrations = await Promise.all(['0001_leads.sql','0002_lead_notifications.sql'].map(name=>readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8')));
 const source=await readFile(new URL('../worker.js',import.meta.url),'utf8');
-const {default:worker}=await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href))).toString('base64')}`);
+const {default:worker}=await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href)).replace("'./lib/resend-inbox.mjs'",JSON.stringify(new URL('../lib/resend-inbox.mjs',import.meta.url).href))).toString('base64')}`);
 const values=['Taylor Example','(936) 555-0123','customer@example.test','Septic Tank Inspection','Please call after 3 pm.'];
 function environment() {
  const db=new DatabaseSync(':memory:');migrations.forEach(sql=>db.exec(sql));
@@ -37,7 +37,7 @@ test('branded email escapes user content, includes contact actions and customer 
  const message=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
  assert.equal(message.to,'owner@example.test');assert.equal(message.replyTo,'customer@example.test');
  assert.match(message.html,/>Call Customer<|>Call Customer<\//);
- assert.match(message.html,/href="mailto:customer%40example.test"[^>]*>Email Now<\/a>/);
+ assert.match(message.html,/href="mailto:customer%40example.test\?subject=[^"]+&amp;body=[^"]+"[^>]*>Email Now<\/a>/);
  assert.match(message.html,/colspan="2"[^>]*>[\s\S]*>View lead on Dashboard<\/a>/);
  assert.match(message.html,/New lead received/);assert.doesNotMatch(message.html,/#f4c542/);
  assert.match(message.html,/&lt;script&gt;/);assert.doesNotMatch(message.html,/<script>|onerror=alert\(1\)>/);
@@ -121,12 +121,12 @@ test('separate leads receive distinct subjects and delivery references without r
  assert.doesNotMatch(unusual.subject,/[\r\n]/);
 });
 
-test('Email Now opens a blank compose window addressed only to the customer',()=>{
- const lead={id:29,name:'John Smith',phone:'9365550123',email:'john+request@example.test',service:'Septic Tank Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'};
- const message=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
- const href=message.html.match(/href="([^"]+)"[^>]*>Email Now<\/a>/)[1];
- const url=new URL(href);
+test('Email Now prepares a personalized subject and body for the customer',()=>{
+ const draft=customerReply({name:'John Smith',email:'john+request@example.test',service:'Septic Tank Inspection'});
+ const url=new URL(draft.url);
  assert.equal(decodeURIComponent(url.pathname),'john+request@example.test');
- assert.equal(url.search,'');assert.equal(url.hash,'');
- assert.doesNotMatch(message.html,/\?subject=|&amp;body=|Your next customer|<img\b/);
+ assert.match(url.searchParams.get('subject'),/Septic Tank Inspection/);
+ assert.match(url.searchParams.get('body'),/^Hi John,/);
+ assert.match(url.searchParams.get('body'),/service address/);
+ assert.equal(customerReply({email:''}),null);
 });
