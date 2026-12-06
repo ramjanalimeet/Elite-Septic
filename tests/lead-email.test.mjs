@@ -101,3 +101,17 @@ test('compact email previews long messages while retaining the full plain-text m
  assert.ok(!message.html.includes(longMessage));
  assert.match(message.html,/Full message in dashboard/);
 });
+
+test('separate leads receive distinct subjects and delivery references without reply-thread headers',()=>{
+ const lead={id:29,name:'Taylor Example',phone:'9365550123',email:'customer@example.test',service:'Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'};
+ const first=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
+ const second=leadEmail({...lead,id:30},'owner@example.test','leads@elitesepticservice.net');
+ assert.notEqual(first.subject,second.subject);
+ assert.match(first.subject,/Elite Septic #29/);assert.match(second.subject,/Elite Septic #30/);
+ assert.notEqual(first.headers['X-Entity-Ref-ID'],second.headers['X-Entity-Ref-ID']);
+ assert.notEqual(first.headers['X-Entity-Ref-ID'],leadEmail(lead,'owner@example.test','leads@elitesepticservice.net').headers['X-Entity-Ref-ID']);
+ assert.equal(first.headers['In-Reply-To'],undefined);assert.equal(first.headers.References,undefined);
+ assert.equal(first.replyTo,'customer@example.test');
+ const unusual=leadEmail({...lead,name:'Taylor\r\nInjected: value',service:'Inspection\nRepair'},'owner@example.test','leads@elitesepticservice.net');
+ assert.doesNotMatch(unusual.subject,/[\r\n]/);
+});
