@@ -80,3 +80,21 @@ npm run dev
 Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The dashboard requires a username and password. The production username is configured as `DASHBOARD_USERNAME` in `wrangler.jsonc`; set it in `.dev.vars` to override it locally. The Worker falls back to `admin` only when no username is configured. For production, configure `DASHBOARD_PASSWORD` as a Cloudflare Worker secret and apply D1 migrations with `npx wrangler d1 migrations apply elite-septic-leads --remote` before deployment. Keep the password secret and never commit it. The D1 binding is declared in `wrangler.jsonc`.
 
 Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads.
+
+### New lead email notifications
+
+New website submissions and manually added leads send a branded notification to `LEAD_EMAIL_TO` (`raakashofficial@gmail.com`) from `LEAD_EMAIL_FROM` (`leads@elitesepticservice.net`). The `LEAD_EMAIL` binding is restricted to that verified recipient. Email Routing must be enabled for the sender domain, and the destination must be verified in Cloudflare.
+
+The message contains the customer contact details, requested service, message, East Texas receipt time, call link, and dashboard link. When a customer provides an email address, Reply-To points to the customer. Both HTML and plain-text bodies are included; customer content is escaped in HTML.
+
+Apply D1 migrations before deploying this feature:
+
+```sh
+npx wrangler d1 migrations apply elite-septic-leads --remote
+npm test
+npm run deploy
+```
+
+The lead and its notification job are stored in one D1 transaction. Sending happens in the background so mail delivery does not delay the form response. A five-minute cron retries delivery failures with backoff up to six hours; a processing lease prevents simultaneous request/cron sends. Successfully sent jobs are not sent again in normal processing. Delivery is at least once: a process interruption after provider acceptance but before the sent marker can produce a duplicate. Spam leads are excluded from pending delivery. Existing historical leads are not emailed by the migration.
+
+For local testing, use the same commands with `--local` migrations and `wrangler dev`; Miniflare captures email without delivering it. `node --test tests/lead-email.test.mjs` checks the template, transactions, retry handling, concurrent processors, spam exclusion, and form behavior during email failures.

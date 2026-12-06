@@ -36,6 +36,19 @@
     }
   ],
   "vars": {
-    "DASHBOARD_USERNAME": "elitesepticser@gmail.com"
+    "DASHBOARD_USERNAME": "elitesepticser@gmail.com",
+    "LEAD_EMAIL_TO": "raakashofficial@gmail.com",
+    "LEAD_EMAIL_FROM": "leads@elitesepticservice.net"
+  },
+  "send_email": [
+    {
+      "name": "LEAD_EMAIL",
+      "destination_address": "raakashofficial@gmail.com"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
   }
 }
