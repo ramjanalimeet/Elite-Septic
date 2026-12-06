@@ -59,9 +59,9 @@ for (const [label, data] of [
 }
 
 test('configured username replaces the default; remember-me keeps a 30-day session', async () => {
-  const env = environment({ DASHBOARD_USERNAME: 'elite-owner' });
+  const env = environment({ DASHBOARD_USERNAME: 'elitesepticser@gmail.com' });
   assert.equal((await login(env, { username: 'admin', password })).status, 401);
-  const response = await login(env, { username: 'elite-owner', password, remember: true });
+  const response = await login(env, { username: 'elitesepticser@gmail.com', password, remember: true });
   assert.equal(response.status, 200);
   assert.match(response.headers.get('Set-Cookie'), /Max-Age=2592000/);
 });
