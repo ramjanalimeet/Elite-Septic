@@ -86,3 +86,22 @@ test('public form remains successful when mail delivery fails; honeypot creates 
  assert.equal((await submit({...body,website:'bot.example'})).status,200);
  assert.equal(env.db.prepare('SELECT COUNT(*) AS count FROM leads').get().count,1);
 });
+
+test('email embeds an opaque PNG logo using a matching inline content ID',()=>{
+ const message=leadEmail({id:3,name:'Taylor',phone:'9365550123',email:'',service:'Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'},'owner@example.test','leads@elitesepticservice.net');
+ const image=message.attachments.find(a=>a.contentId==='elite-septic-logo');
+ assert.equal(image.type,'image/png');assert.equal(image.disposition,'inline');
+ const bytes=Buffer.from(image.content,'base64');
+ assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ assert.equal(bytes[25],2,'PNG uses opaque RGB pixels');
+ assert.match(message.html,/src="cid:elite-septic-logo"/);
+ assert.doesNotMatch(message.html,/\.webp|Your next customer/);
+});
+
+test('compact email previews long messages while retaining the full plain-text message',()=>{
+ const longMessage='Please inspect the septic system. '.repeat(40);
+ const message=leadEmail({id:3,name:'Taylor',phone:'9365550123',email:'',service:'Inspection',message:longMessage,created_at:'2026-12-06T15:00:00Z'},'owner@example.test','leads@elitesepticservice.net');
+ assert.ok(message.text.includes(longMessage));
+ assert.ok(!message.html.includes(longMessage));
+ assert.match(message.html,/Full message in dashboard/);
+});

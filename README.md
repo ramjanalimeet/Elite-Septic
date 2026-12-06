@@ -85,7 +85,7 @@ Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutation
 
 New website submissions and manually added leads send a branded notification to `LEAD_EMAIL_TO` (`raakashofficial@gmail.com`) from `LEAD_EMAIL_FROM` (`leads@elitesepticservice.net`). The `LEAD_EMAIL` binding is restricted to that verified recipient. Email Routing must be enabled for the sender domain, and the destination must be verified in Cloudflare.
 
-The message contains the customer contact details, requested service, message, East Texas receipt time, call link, and dashboard link. When a customer provides an email address, Reply-To points to the customer. Both HTML and plain-text bodies are included; customer content is escaped in HTML.
+The message contains the customer contact details, requested service, message, East Texas receipt time, call link, and dashboard link. When a customer provides an email address, Reply-To points to the customer. Both HTML and plain-text bodies are included; customer content is escaped in HTML. The compact HTML layout embeds an opaque PNG logo as an inline attachment, so it does not depend on Gmail loading a remote WebP image. Long messages show a 320-character preview linking to the dashboard; the plain-text alternative retains the full message.
 
 Apply D1 migrations before deploying this feature:
 
