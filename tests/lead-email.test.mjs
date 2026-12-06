@@ -39,7 +39,7 @@ test('branded email escapes user content, includes contact actions and customer 
  assert.match(message.html,/>Call Customer<|>Call Customer<\//);
  assert.match(message.html,/href="mailto:customer%40example.test\?subject=[^"]+&amp;body=[^"]+"[^>]*>Email Now<\/a>/);
  assert.match(message.html,/colspan="2"[^>]*>[\s\S]*>View lead on Dashboard<\/a>/);
- assert.match(message.html,/New lead received/);assert.doesNotMatch(message.html,/#f4c542/);
+ assert.match(message.html,/New estimate request/);assert.match(message.html,/#f4c542/);
  assert.match(message.html,/&lt;script&gt;/);assert.doesNotMatch(message.html,/<script>|onerror=alert\(1\)>/);
  assert.match(message.html,/tel:9365550123/);assert.match(message.html,/https:\/\/elitesepticservice.net\/leads\//);
  assert.match(message.text,/Dec 6, 2026, 9:00 AM CST/);assert.match(message.text,/বাংলা/);
@@ -92,11 +92,15 @@ test('public form remains successful when mail delivery fails; honeypot creates 
  assert.equal(env.db.prepare('SELECT COUNT(*) AS count FROM leads').get().count,1);
 });
 
-test('compact email has no logo image or image attachment',()=>{
- const message=leadEmail({id:3,name:'Taylor',phone:'9365550123',email:'',service:'Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'},'owner@example.test','leads@elitesepticservice.net');
- assert.equal(message.attachments,undefined);
- assert.doesNotMatch(message.html,/<img\b|cid:|Your next customer/);
- assert.match(message.html,/ELITE SEPTIC SERVICE/);
+test('compact email embeds the business logo as an inline opaque PNG',()=>{
+ const message=leadEmail({id:3,name:'Taylor',phone:'9365550123',email:'',service:'Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'},'owner@example.test','info@elitesepticservice.net');
+ const logo=message.attachments.find(a=>a.contentId==='elite-septic-logo');
+ assert.equal(logo.type,'image/png');assert.equal(logo.disposition,'inline');
+ const bytes=Buffer.from(logo.content,'base64');
+ assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ assert.equal(bytes[25],2);
+ assert.match(message.html,/src="cid:elite-septic-logo"/);
+ assert.doesNotMatch(message.html,/Your next customer/);
 });
 
 test('compact email previews long messages while retaining the full plain-text message',()=>{

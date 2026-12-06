@@ -83,7 +83,7 @@ Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutation
 
 ### Resend notifications and info inbox
 
-New website submissions and manually added leads send notifications from `info@elitesepticservice.net` to `LEAD_EMAIL_TO` (currently `raakashofficial@gmail.com`) through Resend. The compact HTML and plain-text messages include customer details, service, message, East Texas receipt time, call/email actions and the dashboard link. Email Now opens an editable personalized reply draft in the user's email app. Sending from the info address itself requires replying through the Resend Inbox or configuring that address in the email app.
+New website submissions and manually added leads send notifications from `info@elitesepticservice.net` to `LEAD_EMAIL_TO` (currently `raakashofficial@gmail.com`) through Resend. The compact green/gold HTML email embeds the business logo as a PNG inline attachment and retains a plain-text alternative. The messages include customer details, service, message, East Texas receipt time, call/email actions and the dashboard link. Email Now opens an editable personalized reply draft in the user's email app. Sending from the info address itself requires replying through the Resend Inbox or configuring that address in the email app.
 
 The verified Resend domain has click and open tracking disabled. Gmail decides inbox categories; using Resend does not guarantee Primary placement. Keep `RESEND_API_KEY` in encrypted Worker secrets. The notification binding formerly used for Cloudflare sending is no longer needed in production.
 
