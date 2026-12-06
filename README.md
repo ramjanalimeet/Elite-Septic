@@ -77,6 +77,6 @@ npx wrangler d1 migrations apply elite-septic-leads --local
 npm run dev
 ```
 
-Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The dashboard asks only for this password (no username). For production, configure `DASHBOARD_PASSWORD` as a Cloudflare Worker secret and apply D1 migrations with `npx wrangler d1 migrations apply elite-septic-leads --remote` before deployment. Never commit credentials. The D1 binding is declared in `wrangler.jsonc`.
+Set `DASHBOARD_PASSWORD` in an ignored `.dev.vars` file for local sign-in. The dashboard requires a username and password. `DASHBOARD_USERNAME` defaults to `admin` and is configured in `wrangler.jsonc`; set it in `.dev.vars` to override it locally. For production, configure `DASHBOARD_PASSWORD` as a Cloudflare Worker secret and apply D1 migrations with `npx wrangler d1 migrations apply elite-septic-leads --remote` before deployment. Keep the password secret and never commit it. The D1 binding is declared in `wrangler.jsonc`.
 
 Sessions use a random token in a secure, HttpOnly, SameSite cookie. API mutations require a matching origin; login and public form submissions are rate limited. Public requests are saved as new leads.

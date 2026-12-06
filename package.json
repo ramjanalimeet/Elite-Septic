@@ -6,7 +6,8 @@
     "build": "node scripts/build.mjs",
     "dev": "wrangler dev",
     "deploy": "node scripts/deploy.mjs",
-    "preview": "wrangler versions upload"
+    "preview": "wrangler versions upload",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22"
