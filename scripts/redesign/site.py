@@ -14,7 +14,7 @@ SERVICES = [
     ('septic-tank-inspection', 'Septic Tank Inspection', 'inspection', 'Inspection'),
     ('septic-system-replacement', 'Septic System Replacement', 'replacement', 'Replacement'),
     ('emergency-septic-service', 'Emergency Septic Service', 'emergency', 'Emergency'),
-    ('septic-system-maintenance', 'Septic System Maintenance', 'maintenance', 'Pumping & maintenance'),
+    ('septic-system-maintenance', 'Septic System Maintenance', 'maintenance', 'System maintenance'),
     ('drain-cleaning', 'Drain Cleaning', 'drain', 'Drain cleaning'),
     ('sewer-line-repair', 'Sewer Line Repair', 'sewer', 'Sewer line repair'),
     ('sewer-camera-inspection', 'Sewer Camera Inspection', 'camera', 'Camera inspection'),

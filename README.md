@@ -102,3 +102,9 @@ npm run deploy
 ```
 
 Lead records and notification jobs are stored in one D1 transaction. Sending runs in the background; a five-minute cron retries failures with backoff up to six hours. A lease prevents concurrent sends. Resend notifications use a stable per-lead idempotency key and payload for retries. Existing historical leads are not emailed by the migrations. Tests cover authentication, template escaping, mailto drafts, transaction rollback, retries, webhook signatures, cross-inbox isolation, forwarding duplicates, and provider payloads.
+
+## Service availability in published copy
+
+Elite Septic does not offer septic-tank pumping, pump-outs, or tank-emptying services. The generator applies `scripts/redesign/content_policy.py` before rendering public content, metadata and JSON-LD so the original WordPress archive cannot reintroduce those claims. The pumping-focused blog guide is retired and redirects to the system maintenance page. Equipment pumps used in supported installation, inspection and repair work remain valid technical content.
+
+Run `PYTHONPATH=<your Python dependency environment> python3 -m scripts.redesign.generate` after editing content, then `npm test` and `npm run build`. The content checks cover all published HTML and confirm that the retired guide stays unpublished and maintenance/repair remain available.
