@@ -138,6 +138,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
       <p class="hero__pill">{icon("shield")}Locally owned · Licensed &amp; insured · TCEQ certified</p>
       <h1>Septic Tank Services in Lufkin &amp; Jasper, TX</h1>
       <div class="hero__lead"><p>Installs, repairs, inspections and maintenance from a local, licensed crew. You get a flat-rate price in writing before we start — and a real person on the phone, day or night.</p></div>
+      <p class="hero__phone">Call or text <a href="{TEL}">{PHONE}</a></p>
       <ul class="ticks ticks--light hero__ticks">
         <li>{icon("check")}<span>Free estimates, flat-rate pricing</span></li>
         <li>{icon("check")}<span>Same-week appointments</span></li>
