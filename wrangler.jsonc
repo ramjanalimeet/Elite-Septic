@@ -34,5 +34,8 @@
       "custom_domain": true,
       "zone_name": "elitesepticservice.net"
     }
-  ]
+  ],
+  "vars": {
+    "DASHBOARD_USERNAME": "admin"
+  }
 }
