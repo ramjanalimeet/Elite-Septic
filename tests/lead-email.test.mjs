@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
-import { leadEmail, customerReply, saveLead, sendPendingLeadEmails } from '../lib/lead-email.mjs';
+import { leadEmail, saveLead, sendPendingLeadEmails } from '../lib/lead-email.mjs';
 
 const migrations = await Promise.all(['0001_leads.sql','0002_lead_notifications.sql'].map(name=>readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8')));
 const source=await readFile(new URL('../worker.js',import.meta.url),'utf8');
@@ -37,9 +37,9 @@ test('branded email escapes user content, includes contact actions and customer 
  const message=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
  assert.equal(message.to,'owner@example.test');assert.equal(message.replyTo,'customer@example.test');
  assert.match(message.html,/>Call Customer<|>Call Customer<\//);
- assert.match(message.html,/href="mailto:customer%40example.test\?subject=[^"]+&amp;body=[^"]+"[^>]*>Email Now<\/a>/);
+ assert.match(message.html,/href="mailto:customer%40example.test"[^>]*>Email Now<\/a>/);
  assert.match(message.html,/colspan="2"[^>]*>[\s\S]*>View lead on Dashboard<\/a>/);
- assert.match(message.html,/#0f2b29/);assert.match(message.html,/#f4c542/);
+ assert.match(message.html,/New lead received/);assert.doesNotMatch(message.html,/#f4c542/);
  assert.match(message.html,/&lt;script&gt;/);assert.doesNotMatch(message.html,/<script>|onerror=alert\(1\)>/);
  assert.match(message.html,/tel:9365550123/);assert.match(message.html,/https:\/\/elitesepticservice.net\/leads\//);
  assert.match(message.text,/Dec 6, 2026, 9:00 AM CST/);assert.match(message.text,/বাংলা/);
@@ -121,30 +121,12 @@ test('separate leads receive distinct subjects and delivery references without r
  assert.doesNotMatch(unusual.subject,/[\r\n]/);
 });
 
-test('Email Now prepares a correctly encoded, personalized subject and editable reply body',()=>{
- const lead={name:'John Smith',email:'john+request@example.test',service:'Septic Tank Inspection'};
- const reply=customerReply(lead),url=new URL(reply.url);
+test('Email Now opens a blank compose window addressed only to the customer',()=>{
+ const lead={id:29,name:'John Smith',phone:'9365550123',email:'john+request@example.test',service:'Septic Tank Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'};
+ const message=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
+ const href=message.html.match(/href="([^"]+)"[^>]*>Email Now<\/a>/)[1];
+ const url=new URL(href);
  assert.equal(decodeURIComponent(url.pathname),'john+request@example.test');
- assert.equal(url.searchParams.get('subject'),'Your Septic Tank Inspection request — Elite Septic Service');
- const body=url.searchParams.get('body');
- assert.equal(body,reply.body);assert.match(body,/^Hi John,\r\n\r\n/);
- assert.match(body,/about septic tank inspection/);assert.match(body,/service address/);
- assert.match(body,/\(936\) 208-3153/);assert.match(body,/Elite Septic Service/);
- assert.match(reply.url,/%0D%0A/);
- const special=customerReply({name:'Zoë & Lee',email:'zoe@example.test',service:'Repair & Maintenance #1?'});
- assert.equal(new URL(special.url).searchParams.get('subject'),'Your Repair & Maintenance #1? request — Elite Septic Service');
- assert.match(new URL(special.url).searchParams.get('body'),/^Hi Zoë,/);
-});
-
-test('reply drafts handle missing details and never inject extra mail headers',()=>{
- assert.equal(customerReply({email:''}),null);
- assert.equal(customerReply({email:'invalid'}),null);
- const generic=customerReply({email:'customer@example.test',service:'Not sure / something else'});
- assert.equal(generic.subject,'Your septic service request — Elite Septic Service');
- assert.match(generic.body,/^Hi there,/);
- const injected=customerReply({name:'Taylor\r\nBcc: test@example.test',email:'customer@example.test',service:'Repair\r\nBcc: test@example.test'});
- const url=new URL(injected.url);
- assert.doesNotMatch(url.searchParams.get('subject'),/[\r\n]/);
- assert.deepEqual([...url.searchParams.keys()],['subject','body']);
- assert.equal(url.searchParams.get('bcc'),null);
+ assert.equal(url.search,'');assert.equal(url.hash,'');
+ assert.doesNotMatch(message.html,/\?subject=|&amp;body=|Your next customer|<img\b/);
 });
