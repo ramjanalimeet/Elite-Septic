@@ -39,7 +39,7 @@ SERVICES = [
     ('Emergency Septic Service', '/services/emergency-septic-service/', '/wp-content/uploads/2026/08/Emergency-septic-service-opt.webp',
      'Backups, overflows and alarms that won’t stop. Call any hour and a technician heads your way.'),
     ('Septic System Maintenance', '/services/septic-system-maintenance/', '/wp-content/uploads/2026/08/Emergency-septic-opt.webp',
-     'Pump-outs and aerobic service visits that keep small problems from turning into a new drainfield.'),
+     'System checks and aerobic service visits that keep small problems from turning into a new drainfield.'),
     ('Drain Cleaning', '/services/drain-cleaning/', '/wp-content/uploads/2026/09/Septic-Drain-cleaning-opt.webp',
      'Slow and blocked lines cleared at the source, so the clog doesn’t come straight back.'),
     ('Sewer Line Repair', '/services/sewer-line-repair/', '/wp-content/uploads/2026/09/Sewer-line-repair-opt.webp',
@@ -54,7 +54,7 @@ AREAS = [
     ('Angelina County', '/lufkin-tx/', 'Permit-ready installs and inspections, with the paperwork handled for you.'),
     ('Polk County', '/service-areas/polk-county-tx/', 'Sandy soil and lake lots — systems sized for how the ground drains.'),
     ('Rusk County', '/service-areas/rusk-county-tx/', 'Heavy clay needs a different design. We build around it.'),
-    ('Houston County', '/service-areas/houston-county-tx/', 'Repairs, pumping, inspections and full replacements county-wide.'),
+    ('Houston County', '/service-areas/houston-county-tx/', 'Repairs, maintenance, inspections and full replacements county-wide.'),
     ('Trinity County', '/service-areas/trinity-county-tx/', 'Rural and lake properties, including hard-to-reach sites.'),
     ('Sabine County', '/service-areas/sabine-county-tx/', 'Scheduled service plus 24/7 emergency callouts, seven days a week.'),
 ]
@@ -78,10 +78,9 @@ FAQ = [
      'It depends on tank size, whether you need a conventional or aerobic system, how much drainfield your soil requires, and permit fees. '
      'That’s why we price it after a free on-site visit — and the number we give you is flat-rate and in writing.',
      ('/blog/septic-system-costs-east-texas/', 'What drives septic costs in East Texas')),
-    ('How often should I pump my septic tank?',
-     'Most East Texas households need a pump-out every three to five years. Bigger families, garbage disposals and smaller tanks shorten that to two or three. '
-     'Regular pumping costs far less than replacing a drainfield.',
-     ('/blog/how-often-pump-septic-tank-east-texas/', 'Work out the right interval for your home')),
+    ('How should I plan septic system maintenance?',
+     'The right maintenance plan depends on your system type, condition and local requirements. We check components, alarms and treatment equipment and explain the recommended service schedule.',
+     ('/services/septic-system-maintenance/', 'Explore system maintenance')),
     ('What are the signs my septic system is failing?',
      'Slow drains throughout the house, gurgling pipes, sewage smells, standing water or extra-green grass over the drainfield, and backups in the lowest fixtures. '
      'If you notice any of these, call sooner rather than later — early fixes are smaller fixes.',
@@ -106,7 +105,7 @@ FAQ = [
 GUIDES = [
     ('/blog/septic-system-costs-east-texas/', '/wp-content/uploads/2026/07/Elite-septic-services-opt-768x384.webp'),
     ('/blog/warning-signs-septic-system-failing/', '/wp-content/uploads/2026/08/Septic-tank-repair-opt-768x430.webp'),
-    ('/blog/how-often-pump-septic-tank-east-texas/', '/wp-content/uploads/2026/08/Emergency-septic-maintance-opt-768x432.webp'),
+    ('/blog/septic-inspection-before-buying-home-lufkin/', '/wp-content/uploads/2026/07/Septic-Inspection-2-opt.webp'),
 ]
 
 
@@ -138,7 +137,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
     <div class="hero__content">
       <p class="hero__pill">{icon("shield")}Locally owned · Licensed &amp; insured · TCEQ certified</p>
       <h1>Septic Tank Services in Lufkin &amp; Jasper, TX</h1>
-      <div class="hero__lead"><p>Installs, repairs, inspections and pumping from a local, licensed crew. You get a flat-rate price in writing before we start — and a real person on the phone, day or night.</p></div>
+      <div class="hero__lead"><p>Installs, repairs, inspections and maintenance from a local, licensed crew. You get a flat-rate price in writing before we start — and a real person on the phone, day or night.</p></div>
       <ul class="ticks ticks--light hero__ticks">
         <li>{icon("check")}<span>Free estimates, flat-rate pricing</span></li>
         <li>{icon("check")}<span>Same-week appointments</span></li>

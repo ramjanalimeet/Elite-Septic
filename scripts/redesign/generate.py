@@ -16,6 +16,7 @@ from urllib.parse import urlparse, parse_qs
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from .icons import icon
+from .content_policy import RETIRED_PATHS, apply_business_copy
 from .site import contact_href
 from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, TEL, e, footer, head,
                    header, quote_form, trust_strip)
@@ -1164,6 +1165,7 @@ def build(path_file: Path) -> tuple[str, str]:
     path = '/' + str(rel.parent).replace('\\', '/').strip('.') + '/'
     path = path.replace('//', '/')
     soup = BeautifulSoup(path_file.read_text(), 'lxml')
+    apply_business_copy(soup)
     if path == '/':
         html = build_home(soup, path)
     elif path == '/contact/':
@@ -1181,7 +1183,10 @@ def build(path_file: Path) -> tuple[str, str]:
 
 def main():
     # Online booking was retired; /bookings/ redirects to /contact/ (see _redirects).
-    pages = [f for f in sorted(SRC.rglob('index.html')) if 'bookings' not in f.parts]
+    pages = [f for f in sorted(SRC.rglob('index.html')) if 'bookings' not in f.parts
+             and '/' + f.relative_to(SRC).parent.as_posix().strip('.') + '/' not in RETIRED_PATHS]
+    for path in RETIRED_PATHS:
+        (ROOT / path.strip('/') / 'index.html').unlink(missing_ok=True)
     for f in pages:
         path, html = build(f)
         out = ROOT / path.strip('/') / 'index.html' if path != '/' else ROOT / 'index.html'
