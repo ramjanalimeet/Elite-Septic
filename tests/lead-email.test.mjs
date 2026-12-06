@@ -36,12 +36,17 @@ test('branded email escapes user content, includes contact actions and customer 
  const lead={id:4,name:'Taylor <img src=x onerror=alert(1)>',phone:'9365550123',email:'customer@example.test',service:'Inspection & repair',message:'First line\n<script>alert(1)</script> বাংলা',created_at:'2026-12-06T15:00:00.000Z'};
  const message=leadEmail(lead,'owner@example.test','leads@elitesepticservice.net');
  assert.equal(message.to,'owner@example.test');assert.equal(message.replyTo,'customer@example.test');
+ assert.match(message.html,/>Call Customer<|>Call Customer<\//);
+ assert.match(message.html,/href="mailto:customer%40example.test"[^>]*>Email Now<\/a>/);
+ assert.match(message.html,/colspan="2"[^>]*>[\s\S]*>View lead on Dashboard<\/a>/);
  assert.match(message.html,/#0f2b29/);assert.match(message.html,/#f4c542/);
  assert.match(message.html,/&lt;script&gt;/);assert.doesNotMatch(message.html,/<script>|onerror=alert\(1\)>/);
  assert.match(message.html,/tel:9365550123/);assert.match(message.html,/https:\/\/elitesepticservice.net\/leads\//);
  assert.match(message.text,/Dec 6, 2026, 9:00 AM CST/);assert.match(message.text,/বাংলা/);
  const withoutEmail=leadEmail({...lead,email:''},'owner@example.test','leads@elitesepticservice.net');
  assert.equal(withoutEmail.replyTo,undefined);assert.match(withoutEmail.html,/follow up by phone/);
+ assert.match(withoutEmail.html,/<span aria-disabled="true"[^>]*>Email Now<\/span>/);
+ assert.doesNotMatch(withoutEmail.html,/href="mailto:/);
 });
 
 test('notification sent once after success; concurrent processors share a lease',async()=>{
