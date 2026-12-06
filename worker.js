@@ -1,3 +1,4 @@
+import { saveLead, scheduleLeadEmail, sendPendingLeadEmails } from './lib/lead-email.mjs';
 const enc = new TextEncoder();
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
  status, headers: {'Content-Type':'application/json', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', ...headers}
@@ -28,7 +29,10 @@ function leadData(d) {
  return [name,phone,email,service,message];
 }
 export default {
- async fetch(req,env) {
+ async scheduled(event,env,ctx) {
+  ctx.waitUntil(sendPendingLeadEmails(env).catch(()=>console.error('Lead notification retry deferred')));
+ },
+ async fetch(req,env,ctx) {
  const url=new URL(req.url), path=url.pathname.replace(/\/$/,'');
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);
  if(!env.DB)return json({error:'Lead storage is not configured.'},503);
@@ -54,7 +58,8 @@ export default {
   if(d.website)return json({ok:true});
   if(!await limit(env,'submit:'+ip,8,3600))return json({error:'Too many requests. Please call us instead.'},429);
   const values=leadData(d);
-  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message) VALUES (?,?,?,?,?) RETURNING id').bind(...values).first();
+  const row=await saveLead(env,values);
+  scheduleLeadEmail(env,ctx,row.id);
   return json({ok:true,id:row.id},201);
  }
  if(!await authenticated(req,env))return json({error:'Please sign in.'},401);
@@ -69,7 +74,8 @@ export default {
  }
  if(path==='/api/leads'&&req.method==='POST') {
   const d=await body(req),values=leadData(d);
-  const row=await env.DB.prepare('INSERT INTO leads(name,phone,email,service,message) VALUES (?,?,?,?,?) RETURNING *').bind(...values).first();
+  const row=await saveLead(env,values);
+  scheduleLeadEmail(env,ctx,row.id);
   return json({lead:row},201);
  }
  const id=path.match(/^\/api\/leads\/(\d+)$/)?.[1];
