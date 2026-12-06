@@ -87,15 +87,11 @@ test('public form remains successful when mail delivery fails; honeypot creates 
  assert.equal(env.db.prepare('SELECT COUNT(*) AS count FROM leads').get().count,1);
 });
 
-test('email embeds an opaque PNG logo using a matching inline content ID',()=>{
+test('compact email has no logo image or image attachment',()=>{
  const message=leadEmail({id:3,name:'Taylor',phone:'9365550123',email:'',service:'Inspection',message:'Please call.',created_at:'2026-12-06T15:00:00Z'},'owner@example.test','leads@elitesepticservice.net');
- const image=message.attachments.find(a=>a.contentId==='elite-septic-logo');
- assert.equal(image.type,'image/png');assert.equal(image.disposition,'inline');
- const bytes=Buffer.from(image.content,'base64');
- assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
- assert.equal(bytes[25],2,'PNG uses opaque RGB pixels');
- assert.match(message.html,/src="cid:elite-septic-logo"/);
- assert.doesNotMatch(message.html,/\.webp|Your next customer/);
+ assert.equal(message.attachments,undefined);
+ assert.doesNotMatch(message.html,/<img\b|cid:|Your next customer/);
+ assert.match(message.html,/ELITE SEPTIC SERVICE/);
 });
 
 test('compact email previews long messages while retaining the full plain-text message',()=>{
