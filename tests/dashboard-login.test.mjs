@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
-const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href))).toString('base64')}`);
+const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href)).replace("'./lib/resend-inbox.mjs'",JSON.stringify(new URL('../lib/resend-inbox.mjs',import.meta.url).href))).toString('base64')}`);
 const password = 'local-test-password';
 function environment(overrides = {}) {
   const writes = [];
