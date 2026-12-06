@@ -22,5 +22,17 @@
       "database_id": "9cea5ba4-8418-4651-aa1b-0bdbecf7d2ca",
       "migrations_dir": "migrations"
     }
+  ],
+  "routes": [
+    {
+      "pattern": "elitesepticservice.net",
+      "custom_domain": true,
+      "zone_name": "elitesepticservice.net"
+    },
+    {
+      "pattern": "www.elitesepticservice.net",
+      "custom_domain": true,
+      "zone_name": "elitesepticservice.net"
+    }
   ]
 }
