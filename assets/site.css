@@ -836,14 +836,17 @@ html.dd-sheet-open{overflow:hidden}
 .dd-list.is-sheet{padding-top:4px}
 .dd-list.is-sheet::before{width:46px;height:5px;margin:8px auto 10px;background:#c5d3ce}
 /* home hero: show the lead text and checklist on phones too */
-.hero--home .hero__phone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:20px 0 0;color:#e6f0ed;font-weight:600}
-.hero--home .hero__phone a{color:var(--accent);font-weight:800;white-space:nowrap;text-underline-offset:4px}
-.hero--home .hero__ticks{margin-top:28px}
-.hero--home .hero__content>.btn-row{margin-top:28px}
+.hero--home .hero__phone{display:none}
 @media(max-width:979px){
   .hero--home .hero__content>.ticks{display:grid}
-  .hero--home .hero__ticks{grid-template-columns:1fr 1fr;gap:8px 12px;margin:28px 0 0;font-size:.86rem}
+  .hero--home .hero__ticks{grid-template-columns:1fr 1fr;gap:8px 12px;margin:14px 0 0;font-size:.86rem}
   .hero--home .hero__ticks li{gap:7px;line-height:1.3}
   .hero--home .hero__ticks .i{width:18px;height:18px;padding:3px}
+}
+@media(max-width:767px){
+  .hero--home .hero__phone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:20px 0 0;color:#e6f0ed;font-weight:600}
+  .hero--home .hero__phone a{color:var(--accent);font-weight:800;white-space:nowrap;text-underline-offset:4px}
+  .hero--home .hero__ticks{margin-top:28px}
+  .hero--home .hero__content>.btn-row{margin-top:28px}
 }
 @media(max-width:360px){.hero--home .hero__ticks{grid-template-columns:1fr}}
