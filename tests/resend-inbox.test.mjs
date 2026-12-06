@@ -70,6 +70,8 @@ test('Resend notifications use info sender, preserve Reply-To and keep retries i
  for(let i=0;i<2;i++)await sendResendEmail(e,leadEmail(lead,e.LEAD_EMAIL_TO,'info@elitesepticservice.net'),'elite-lead-29',request);
  const body=JSON.parse(calls[0].options.body);
  assert.equal(body.from,'Elite Septic Service <info@elitesepticservice.net>');
+ assert.equal(body.attachments[0].content_type,'image/png');
+ assert.equal(body.attachments[0].content_id,'elite-septic-logo');
  assert.equal(body.reply_to,'customer@example.test');assert.deepEqual(body.to,['owner@example.test']);
  assert.equal(calls[0].options.headers['Idempotency-Key'],'elite-lead-29');
  assert.equal(calls[0].options.body,calls[1].options.body);
