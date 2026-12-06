@@ -6,6 +6,8 @@ PHONE = '(936) 208-3153'
 TEL = 'tel:+19362083153'
 EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
+INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
+GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
 ASSET_VERSION = '20261202'
 
 SERVICES = [
@@ -144,7 +146,11 @@ def footer(final: bool = True) -> str:
         <a class="brand brand--light" href="/" aria-label="Elite Septic Service home"><img src="{LOGO_LIGHT}" alt="Elite Septic" width="1113" height="371" loading="lazy"></a>
         <p>Locally owned septic installation, repair, inspection and maintenance for Lufkin, Jasper and six East Texas counties.</p>
         <p class="footer-badges"><span>{icon("shield")}Licensed &amp; insured</span><span>{icon("star")}4.8 on Google</span></p>
-        <a class="footer-social" href="{FACEBOOK}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Facebook">{icon("facebook")}</a>
+        <nav class="footer-socials" aria-label="Follow Elite Septic Service">
+          <a class="footer-social" href="{FACEBOOK}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Facebook" title="Facebook">{icon("facebook")}</a>
+          <a class="footer-social" href="{INSTAGRAM}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Instagram" title="Instagram">{icon("instagram")}</a>
+          <a class="footer-social" href="{GOOGLE_PROFILE}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Google Business Profile" title="Google Business Profile">{icon("pin")}</a>
+        </nav>
       </div>
       <nav class="footer-col" aria-label="Services"><h2 class="footer-h">Services</h2><ul class="footer-links">{_service_links()}</ul></nav>
       <nav class="footer-col" aria-label="Service areas"><h2 class="footer-h">Service Areas</h2><ul class="footer-links">{areas}<li><a href="/service-areas/">All service areas</a></li></ul></nav>
