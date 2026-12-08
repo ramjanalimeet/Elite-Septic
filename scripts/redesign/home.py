@@ -13,7 +13,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from .icons import icon
-from .site import PHONE, TEL, e, quote_form, trust_strip
+from .site import PHONE, TEL, e, hero_style, quote_form, trust_strip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -131,7 +131,7 @@ def section_head(eyebrow: str, title: str, lead: str = '') -> str:
 
 def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats, home_gallery) -> str:
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
-    style = f' style="--hero-img:url({bg})"' if bg else ''
+    style = hero_style(bg)
     hero = f'''<section class="hero hero--form hero--mform hero--home"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
@@ -146,7 +146,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <li>{icon("check")}<span>Lufkin, Jasper &amp; 6 counties</span></li>
       </ul>
       <div class="btn-row">{quote_button(cls="btn--primary")}<a class="btn btn--ghost-light" href="{TEL}">{icon("phone")}<span class="lbl-full">{PHONE}</span><span class="lbl-short">Call now</span></a></div>
-      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="96" height="32"></span>
+      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <div class="hero__form">{quote_form('', 'hero', 'Get a Free Estimate', 'Takes under a minute. We usually call back the same day.')}</div>

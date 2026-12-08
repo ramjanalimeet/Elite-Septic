@@ -17,7 +17,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from .icons import icon
 from .content_policy import RETIRED_PATHS, apply_business_copy
-from .site import contact_href
+from .site import contact_href, hero_style
 from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, SITE, TEL, e, footer, head,
                    header, quote_form, trust_strip)
 
@@ -711,7 +711,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     has_rating = 'serving East Texas' in text(sec) and '★' in text(sec)
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     sub_line = '10+ years serving East Texas' if has_rating else '25 reviews · Licensed &amp; insured'
-    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="96" height="32"></span>'
+    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>'
               f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>{sub_line}</small></span></div>')
     form = ''
     if form_col or ctx.get('force_form'):
@@ -724,7 +724,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
             sub = ts[0] if ts else sub
         inner = quote_form(ctx.get('service', ''), 'hero', title, sub)
         form = f'<div class="hero__form{desk_only()}">{inner}</div>'
-    style = f' style="--hero-img:url({bg})"' if bg else ''
+    style = hero_style(bg)
     crumbs = breadcrumbs(ctx['path'], short_title(ctx['path'], h1))
     btn_html = buttons_html(btns, light=True) if btns else buttons_html(
         [{'href': '/contact/', 'label': 'Get a Free Estimate'}, {'href': TEL, 'label': f'Call {PHONE}'}], light=True)
