@@ -851,3 +851,48 @@ html.dd-sheet-open{overflow:hidden}
   .hero--home .hero__content>.btn-row{margin-top:28px}
 }
 @media(max-width:360px){.hero--home .hero__ticks{grid-template-columns:1fr}}
+/* ---------- service dropdown v2: icon rows, clear selection, smooth sheet ---------- */
+.dd-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dd-x{display:none}
+.dd-opt{gap:12px;padding:8px 10px;min-height:48px;transition:background .12s ease,color .12s ease}
+.dd-opt>.dd-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--soft-2);color:var(--ink-3, #3d5a52);transition:background .12s ease,color .12s ease}
+.dd-ic .i{width:18px;height:18px}
+.dd-opt>.dd-label{flex:1;min-width:0}
+/* No row looks chosen until the visitor hovers, uses the keyboard or has picked one */
+.dd-opt.is-active{background:transparent}
+.dd-list.is-kbd .dd-opt.is-active{background:var(--soft-2)}
+.dd-list.is-kbd .dd-opt.is-active .dd-ic{background:#fff}
+@media(hover:hover){.dd-opt:hover{background:var(--soft-2)}.dd-opt:hover .dd-ic{background:#fff}}
+.dd-opt:active{background:var(--soft-2)}
+.dd-opt[aria-selected="true"]{background:#e6f3eb;color:var(--ink)}
+.dd-opt[aria-selected="true"] .dd-ic{background:var(--leaf, #2f7a4f);color:#fff}
+.dd-tick{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--leaf, #2f7a4f);color:#fff;stroke-width:3}
+/* Emergency: marked red, but not filled, so it never looks pre-selected */
+.dd-opt.is-urgent,.dd-list .dd-opt.is-urgent.is-active{background:transparent;color:#9a2f1d;margin-bottom:2px}
+.dd-opt.is-urgent .dd-ic{background:var(--danger-soft);color:var(--danger)}
+.dd-list.is-kbd .dd-opt.is-urgent.is-active,.dd-opt.is-urgent:active{background:var(--danger-soft)}
+@media(hover:hover){.dd-opt.is-urgent:hover{background:var(--danger-soft)}}
+.dd-opt.is-urgent[aria-selected="true"]{background:var(--danger-soft)}
+.dd-opt.is-urgent[aria-selected="true"] .dd-ic{background:var(--danger);color:#fff}
+.dd-opt.is-urgent .dd-tick{background:var(--danger)}
+.dd-opt.is-unsure{border-radius:10px;border-top:0;margin-top:6px;position:relative}
+.dd-opt.is-unsure::before{content:"";position:absolute;left:10px;right:10px;top:-4px;border-top:1px solid var(--line)}
+.dd-list.is-dense .dd-opt{min-height:40px;padding:5px 10px}
+.dd-list.is-dense .dd-opt>.dd-ic{width:28px;height:28px;border-radius:8px}
+.dd-list.is-dense .dd-ic .i{width:16px;height:16px}
+
+/* Phone bottom sheet */
+.dd-list.is-sheet{padding:4px 12px calc(16px + env(safe-area-inset-bottom));max-height:85vh;max-height:85dvh;
+  animation:dd-sheet-up .32s cubic-bezier(.22,1,.36,1),dd-backdrop .25s ease-out;will-change:transform}
+.dd-list.is-sheet.is-closing{animation:dd-sheet-down .2s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+.dd-list.is-sheet .dd-head{position:sticky;top:-4px;z-index:1;margin:0 -12px 4px;padding:6px 12px 10px 22px;background:#fff;
+  font:700 1.02rem var(--head);letter-spacing:0;text-transform:none;color:var(--ink)}
+.dd-list.is-sheet .dd-x{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft-2);color:var(--ink);cursor:pointer}
+.dd-list.is-sheet .dd-x .i{width:18px;height:18px}
+.dd-list.is-sheet .dd-opt{min-height:56px;padding:9px 10px;font-size:1rem;border-radius:12px}
+.dd-list.is-sheet .dd-opt>.dd-ic{width:38px;height:38px;border-radius:11px}
+@keyframes dd-sheet-up{from{transform:translateY(100%)}}
+@keyframes dd-sheet-down{to{transform:translateY(100%);box-shadow:0 0 0 100vmax rgba(6,20,19,0)}}
+@keyframes dd-backdrop{from{box-shadow:0 0 0 100vmax rgba(6,20,19,0)}}
+.dd-list.is-float{animation:dd-in .16s cubic-bezier(.22,1,.36,1);transform-origin:top center}
+@media(prefers-reduced-motion:reduce){.dd-list,.dd-list.is-sheet,.dd-list.is-float{animation:none}}
