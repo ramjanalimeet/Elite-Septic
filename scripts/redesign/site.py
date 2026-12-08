@@ -8,7 +8,11 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261202'
+ASSET_VERSION = '20261208'
+SITE = 'https://elitesepticservice.net'
+# Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
+# the generate_lead / phone-click conversions sent from assets/site.js.
+GOOGLE_TAG = 'GT-NMC3VLMX'
 
 SERVICES = [
     ('septic-tank-installation', 'Septic Tank Installation', 'installation', 'New system'),
@@ -67,6 +71,8 @@ def head(meta: dict) -> str:
 {preload}
 <link rel="stylesheet" href="/assets/site.css?v={ASSET_VERSION}">
 <script src="/assets/site.js?v={ASSET_VERSION}" defer></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id={GOOGLE_TAG}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GOOGLE_TAG}');</script>
 </head>'''
 
 
@@ -193,7 +199,7 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     title = title or 'Get a free estimate'
     sub = sub or 'Fill in the form and we’ll call you back — usually the same day.'
     rows = 4 if variant == 'page' else 2
-    return f'''<form class="qf qf--{variant}" action="/contact/" method="post" data-quote-form novalidate>
+    return f'''<form class="qf qf--{variant}" action="/api/submissions" method="post" data-quote-form novalidate>
   <div class="qf-head">
     <p class="qf-title">{e(title)}</p>
     <p class="qf-sub">{e(sub)}</p>

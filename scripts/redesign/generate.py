@@ -18,7 +18,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from .icons import icon
 from .content_policy import RETIRED_PATHS, apply_business_copy
 from .site import contact_href
-from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, TEL, e, footer, head,
+from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, SITE, TEL, e, footer, head,
                    header, quote_form, trust_strip)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -892,19 +892,62 @@ def render_section(sec: Tag, ctx: dict, n: int) -> str:
 KEEP_META = ('description', 'robots', 'twitter:card', 'twitter:label1', 'twitter:data1')
 
 
+def absolute(url: str) -> str:
+    """Search engines and social previews need absolute URLs in canonical, Open Graph and schema tags."""
+    return SITE + url if isinstance(url, str) and url.startswith('/') and not url.startswith('//') else url
+
+
+def absolute_schema(value):
+    if isinstance(value, list):
+        return [absolute_schema(v) for v in value]
+    if isinstance(value, dict):
+        return {k: absolute_schema(v) for k, v in value.items()}
+    return absolute(value)
+
+
+IMAGE_TYPES = {'.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png'}
+
+
+def fix_description(soup: BeautifulSoup):
+    """Replace descriptions left too thin (e.g. after the content policy removed pumping copy)."""
+    meta = soup.find('meta', attrs={'name': 'description'})
+    if not meta or len(meta.get('content', '')) >= 70 or not soup.title:
+        return
+    topic = soup.title.get_text().split('|')[0].strip()
+    meta['content'] = f'{topic} by a licensed local crew. Flat-rate pricing and free estimates. Call +1 936-208-3153.'
+    og = soup.find('meta', property='og:description')
+    if og and len(og.get('content', '')) < 70:
+        og['content'] = meta['content']
+
+
 def head_extra(soup: BeautifulSoup, drop_faq: bool = False, extra: str = '') -> str:
     out = []
+    fix_description(soup)
+    image = soup.head.find('meta', property='og:image')
+    image_ext = Path(urlparse(image.get('content', '')).path).suffix.lower() if image else ''
     for m in soup.head.find_all('meta'):
+        prop = m.get('property') or m.get('name') or ''
+        if prop in ('og:url', 'og:image', 'og:image:secure_url', 'twitter:image'):
+            m['content'] = absolute(m.get('content', ''))
+        if prop == 'og:image:type' and image_ext in IMAGE_TYPES:
+            m['content'] = IMAGE_TYPES[image_ext]
         if m.get('name') in KEEP_META or (m.get('property') or '').startswith(('og:', 'article:')):
             out.append(str(m))
     for l in soup.head.find_all('link'):
         rel = ' '.join(l.get('rel') or [])
+        if rel in ('canonical', 'prev', 'next'):
+            l['href'] = absolute(l.get('href', ''))
         if rel in ('canonical', 'icon', 'apple-touch-icon', 'prev', 'next'):
             out.append(str(l))
     for s in soup.find_all('script', type='application/ld+json'):
         if drop_faq and '"FAQPage"' in (s.string or ''):
             continue
-        out.append(f'<script type="application/ld+json">{s.string or ""}</script>')
+        try:
+            data = json.dumps(absolute_schema(json.loads(s.string or '')), ensure_ascii=False, separators=(',', ':'))
+        except ValueError:
+            data = s.string or ''
+        data = data.replace('</', '<\\/')  # never let schema text close the script tag
+        out.append(f'<script type="application/ld+json">{data}</script>')
     if extra:
         out.append(extra)
     return '\n'.join(out)
@@ -918,7 +961,7 @@ def tidy(html: str) -> str:
 
 def page_shell(soup, path, main_html, preload=None, final=None, head_html=None) -> str:
     title = soup.title.string.strip() if soup.title and soup.title.string else 'Elite Septic Service'
-    if len(title) > 62:  # keep titles from being cut off in search results
+    if len(title) > 60:  # keep titles from being cut off in search results
         title = title.replace(' | Elite Septic Service', ' | Elite Septic')
     if final is None:
         final = not re.search(r'class="section (cta-band|emergency)', main_html[-4000:])
@@ -1158,6 +1201,38 @@ def build_404() -> str:
     return page_shell(soup, '/404/', main)
 
 
+def build_thank_you() -> str:
+    """Landing page for the no-JavaScript form fallback (the worker redirects here after saving a lead)."""
+    soup = BeautifulSoup('<html><head><title>Request received | Elite Septic Service</title><meta name="robots" content="noindex"></head><body></body></html>', 'lxml')
+    main = simple_hero('/thank-you/', 'Thanks — your request is in', 'A local tech will call you back, usually the same day.', 'Request received') + \
+        f'<section class="section"><div class="wrap wrap--narrow"><div class="prose"><p>Need help right now? Call <a href="{TEL}">{PHONE}</a> — we answer 24/7 for emergencies.</p></div>' \
+        f'<div class="btn-row center"><a class="btn btn--primary" href="/">Back to home{icon("arrow-right")}</a><a class="btn btn--outline" href="{TEL}">{icon("phone")}{PHONE}</a></div></div></section>'
+    return page_shell(soup, '/thank-you/', main)
+
+
+def write_seo_files(pages: list[tuple[str, str, Path]]):
+    """sitemap.xml (indexable pages only), robots.txt and favicon.ico."""
+    urls = []
+    for path, html, src in sorted(pages, key=lambda p: (p[0] != '/', p[0])):
+        if re.search(r'<meta[^>]+name="robots"[^>]+noindex|<meta[^>]+noindex[^>]+name="robots"', html):
+            continue
+        mod = re.search(r'content="([0-9T:+\-]+)" property="article:modified_time"', html) or \
+            re.search(r'"dateModified":"([0-9T:+\-]+)"', html)
+        lastmod = f'<lastmod>{mod.group(1)}</lastmod>' if mod else ''
+        urls.append(f'<url><loc>{SITE}{path}</loc>{lastmod}</url>')
+    (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + '\n'.join(urls) + '\n</urlset>\n')
+    (ROOT / 'robots.txt').write_text('User-agent: *\nDisallow: /leads/\nDisallow: /api/\nDisallow: /thank-you/\n\n'
+                                     f'Sitemap: {SITE}/sitemap.xml\n')
+    icon_src = ROOT / 'wp-content/uploads/2026/09/cropped-Elite-Septic-Service-1-192x192.webp'
+    try:
+        from PIL import Image
+        Image.open(icon_src).convert('RGBA').save(ROOT / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+    except ImportError:
+        print('Pillow not installed: favicon.ico not regenerated')
+    print(f'sitemap.xml: {len(urls)} URLs')
+
+
 def build(path_file: Path) -> tuple[str, str]:
     PAGE['service'] = ''
     PAGE['path'] = ''
@@ -1187,13 +1262,18 @@ def main():
              and '/' + f.relative_to(SRC).parent.as_posix().strip('.') + '/' not in RETIRED_PATHS]
     for path in RETIRED_PATHS:
         (ROOT / path.strip('/') / 'index.html').unlink(missing_ok=True)
+    built = []
     for f in pages:
         path, html = build(f)
+        built.append((path, html, f))
         out = ROOT / path.strip('/') / 'index.html' if path != '/' else ROOT / 'index.html'
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(tidy(html))
         print(f'{path:60s} {len(html) // 1024:4d} KB')
     (ROOT / '404.html').write_text(tidy(build_404()))
+    (ROOT / 'thank-you').mkdir(exist_ok=True)
+    (ROOT / 'thank-you' / 'index.html').write_text(tidy(build_thank_you()))
+    write_seo_files(built)
     print(f'Generated {len(pages)} pages + 404.html')
 
 
