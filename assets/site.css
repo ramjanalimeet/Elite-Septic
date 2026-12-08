@@ -896,3 +896,4 @@ html.dd-sheet-open{overflow:hidden}
 @keyframes dd-backdrop{from{box-shadow:0 0 0 100vmax rgba(6,20,19,0)}}
 .dd-list.is-float{animation:dd-in .16s cubic-bezier(.22,1,.36,1);transform-origin:top center}
 @media(prefers-reduced-motion:reduce){.dd-list,.dd-list.is-sheet,.dd-list.is-float{animation:none}}
+.quote-dialog:focus{outline:0}

@@ -474,8 +474,12 @@
   const dialog = $('#quote-dialog');
   const onContact = location.pathname.startsWith('/contact');
   const pageForm = $('main [data-quote-form]');
+  // On touch screens, focusing a field pops the keyboard over the form before the visitor
+  // has even seen it. Let them tap a field first; keep the shortcut for mouse/keyboard users.
+  const touch = matchMedia('(pointer: coarse)').matches;
   if (dialog && typeof dialog.showModal === 'function') {
     const dForm = $('form', dialog);
+    dialog.tabIndex = -1;
     let opener = null;
     const close = () => {
       if (!dialog.open) return;
@@ -500,7 +504,7 @@
       if (onContact && pageForm) {
         if (svc && pageForm.setService) pageForm.setService(svc);
         pageForm.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'});
-        setTimeout(() => pageForm.querySelector('input[name="name"]')?.focus({preventScroll: true}), reduced ? 0 : 450);
+        if (!touch) setTimeout(() => pageForm.querySelector('input[name="name"]')?.focus({preventScroll: true}), reduced ? 0 : 450);
         return;
       }
       opener = a;
@@ -508,7 +512,8 @@
       document.documentElement.classList.add('dialog-open');
       mobileBar?.classList.remove('is-visible');
       dialog.showModal();
-      setTimeout(() => dialog.querySelector('input[name="name"]')?.focus({preventScroll: true}), 40);
+      // Touch: focus the dialog itself (screen readers still land inside it, no keyboard opens).
+      setTimeout(() => (touch ? dialog : dialog.querySelector('input[name="name"]'))?.focus({preventScroll: true}), 40);
     });
   }
 
