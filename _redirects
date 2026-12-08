@@ -4,3 +4,51 @@
 
 /blog/how-often-pump-septic-tank-east-texas /services/septic-system-maintenance/ 301
 /blog/how-often-pump-septic-tank-east-texas/ /services/septic-system-maintenance/ 301
+
+# Old WordPress sitemaps (Google still requests them) → new sitemap
+/sitemap_index.xml /sitemap.xml 301
+/page-sitemap.xml /sitemap.xml 301
+/post-sitemap.xml /sitemap.xml 301
+/author-sitemap.xml /sitemap.xml 301
+/category-sitemap.xml /sitemap.xml 301
+/elementskit_template-sitemap.xml /sitemap.xml 301
+/wp-sitemap.xml /sitemap.xml 301
+/favicon.png /favicon.ico 301
+
+# Old WordPress URLs still crawled or linked
+/home / 301
+/home/ / 301
+/service-area /service-areas/ 301
+/service-area/ /service-areas/ 301
+/septic-service-jasper-tx /jasper-tx/ 301
+/septic-service-jasper-tx/ /jasper-tx/ 301
+/septic-service-lufkin-tx /lufkin-tx/ 301
+/septic-service-lufkin-tx/ /lufkin-tx/ 301
+/contact-us /contact/ 301
+/contact-us/ /contact/ 301
+/contactus /contact/ 301
+/feed /blog/ 301
+/feed/ /blog/ 301
+
+# Blog posts used to be reachable at the site root
+/aerobic-vs-conventional-septic-systems /blog/aerobic-vs-conventional-septic-systems/ 301
+/aerobic-vs-conventional-septic-systems/ /blog/aerobic-vs-conventional-septic-systems/ 301
+/septic-inspection-before-buying-home-lufkin /blog/septic-inspection-before-buying-home-lufkin/ 301
+/septic-inspection-before-buying-home-lufkin/ /blog/septic-inspection-before-buying-home-lufkin/ 301
+/septic-permits-angelina-county-texas /blog/septic-permits-angelina-county-texas/ 301
+/septic-permits-angelina-county-texas/ /blog/septic-permits-angelina-county-texas/ 301
+/septic-system-costs-east-texas /blog/septic-system-costs-east-texas/ 301
+/septic-system-costs-east-texas/ /blog/septic-system-costs-east-texas/ 301
+/warning-signs-septic-system-failing /blog/warning-signs-septic-system-failing/ 301
+/warning-signs-septic-system-failing/ /blog/warning-signs-septic-system-failing/ 301
+/what-not-to-flush-septic-system /blog/what-not-to-flush-septic-system/ 301
+/what-not-to-flush-septic-system/ /blog/what-not-to-flush-septic-system/ 301
+/what-size-septic-tank-do-i-need-texas /blog/what-size-septic-tank-do-i-need-texas/ 301
+/what-size-septic-tank-do-i-need-texas/ /blog/what-size-septic-tank-do-i-need-texas/ 301
+/why-drainfields-fail /blog/why-drainfields-fail/ 301
+/why-drainfields-fail/ /blog/why-drainfields-fail/ 301
+
+# Wildcards last (Cloudflare matches static rules faster)
+/category/* /blog/ 301
+/tag/* /blog/ 301
+/author/* /blog/author/damon-malnar/ 301

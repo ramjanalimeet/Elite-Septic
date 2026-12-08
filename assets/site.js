@@ -386,7 +386,7 @@
         try { data = await res.json(); } catch (_) { /* non-JSON */ }
         if (!res.ok) throw new Error(data.error || 'server');
         success(form, payload);
-        try { window.dataLayer?.push({event: 'generate_lead', service: payload.service}); } catch (_) {}
+        track('generate_lead', {service: payload.service, form_location: location.pathname});
       } catch (err) {
         const msg = err.message && err.message !== 'server' && err.message !== 'Failed to fetch' && !/NetworkError|Load failed/i.test(err.message)
           ? err.message : 'We couldn’t send your request just now.';
@@ -418,6 +418,17 @@
   }
 
   $$('[data-quote-form]').forEach(enhance);
+
+  /* ---------- conversion tracking (Google tag in <head>) ----------
+     Most jobs start with a phone call, so tap-to-call links count as leads too. */
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (_) { /* never block the visitor */ }
+  }
+  document.addEventListener('click', ev => {
+    const link = ev.target.closest?.('a[href^="tel:"], a[href^="mailto:"]');
+    if (!link) return;
+    track(link.href.startsWith('tel:') ? 'phone_call_click' : 'email_click', {link_location: location.pathname});
+  }, {capture: true, passive: true});
 
   /* ---------- quote popup ----------
      Every "Free Estimate" / quote button opens the form in a popup.

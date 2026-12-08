@@ -23,6 +23,13 @@ async function body(req) {
  const raw=await req.text();if(raw.length>16000)throw new Error('Request too large');
  return JSON.parse(raw);
 }
+// Native form posts (JavaScript blocked, slow or failed) send urlencoded or multipart bodies.
+const isFormPost=req=>/^(application\/x-www-form-urlencoded|multipart\/form-data)/i.test(req.headers.get('Content-Type')||'');
+async function formBody(req) {
+ if(Number(req.headers.get('Content-Length')||0)>16000)throw new Error('Request too large');
+ return Object.fromEntries([...(await req.formData()).entries()].filter(([,v])=>typeof v==='string'));
+}
+const page=(title,message,status)=>new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} | Elite Septic Service</title><link rel="stylesheet" href="/assets/site.css"></head><body><main class="section"><div class="wrap wrap--narrow prose"><h1>${title}</h1><p>${message}</p><p><a class="btn btn--primary" href="tel:+19362083153">Call (936) 208-3153</a> <a class="btn btn--outline" href="/contact/">Back to the form</a></p></div></main></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 function leadData(d) {
  const name=clean(d.name,120),phone=clean(d.phone,50),email=clean(d.email,200),service=clean(d.service,150),message=clean(d.message,4000);
  if(!name||!phone||!service)throw new Error('Name, phone, and service are required.');
@@ -35,7 +42,11 @@ export default {
  },
  async fetch(req,env,ctx) {
  const url=new URL(req.url), path=url.pathname.replace(/\/$/,'');
- if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);
+ // One canonical host: www duplicates every page in search results.
+ if(url.hostname.startsWith('www.')){url.hostname=url.hostname.slice(4);return Response.redirect(url.toString(),301);}
+ // Old cached pages and no-JavaScript visitors post the quote form to /contact/.
+ const formFallback=req.method==='POST'&&(path==='/contact'||path==='/api/submissions')&&isFormPost(req);
+ if(!path.startsWith('/api/')&&!formFallback)return env.ASSETS.fetch(req);
  if(path==='/api/resend/inbox')return handleResendInbox(req,env);
  if(!env.DB)return json({error:'Lead storage is not configured.'},503);
  const mutation=!['GET','HEAD'].includes(req.method);
@@ -54,6 +65,19 @@ export default {
   const seconds=d.remember?2592000:43200;
   await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),env.DB.prepare('INSERT INTO sessions(token,expires) VALUES (?,?)').bind(await hash(token),Date.now()+seconds*1000)]);
   return json({ok:true},200,{'Set-Cookie':`elite_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${seconds}`});
+ }
+ if(formFallback) {
+  try {
+   const d=await formBody(req);
+   if(d.website)return Response.redirect(url.origin+'/thank-you/',303);
+   if(!await limit(env,'submit:'+ip,8,3600))return page('Too many requests','Please call us instead — we answer 24/7.',429);
+   const row=await saveLead(env,leadData(d));
+   scheduleLeadEmail(env,ctx,row.id);
+   return Response.redirect(url.origin+'/thank-you/',303);
+  } catch(e) {
+   if(['Name, phone, and service are required.','Enter a valid email address.','Request too large'].includes(e.message))return page('Please check the form',e.message,400);
+   console.error('Lead form fallback failed');return page('We couldn’t send your request','Please try again, or call us.',500);
+  }
  }
  if(path==='/api/submissions'&&req.method==='POST') {
   const d=await body(req);

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /leads/
+Disallow: /api/
+Disallow: /thank-you/
+
+Sitemap: https://elitesepticservice.net/sitemap.xml

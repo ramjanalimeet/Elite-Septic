@@ -56,7 +56,14 @@ Recommended Cloudflare setting: Worker → Settings → Builds, untick **Builds 
 
 ## Contact form
 
-The contact form appears inline on every page on desktop and tablet. On phones (under 768px) only Home and Contact keep the inline form; other pages hide it (`desk-only`) and show a simple "Get a Free Estimate" button (`mobile-only`). All Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup; on `/contact/` they jump to the page form instead. Name, phone and service (a styled dropdown that becomes a bottom sheet on phones) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
+The contact form appears inline on every page on desktop and tablet. On phones (under 768px) only Home and Contact keep the inline form; other pages hide it (`desk-only`) and show a simple "Get a Free Estimate" button (`mobile-only`). All Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup; on `/contact/` they jump to the page form instead. Name, phone and service (a styled dropdown that becomes a bottom sheet on phones) are required; email and message are optional. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. The form also works without JavaScript: the Worker accepts the native form post (also on `/contact/`, for old cached pages), saves the lead and redirects to `/thank-you/`. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
+
+## SEO and tracking
+
+- The generator writes `sitemap.xml` (indexable pages only), `robots.txt` and `favicon.ico`, and makes canonical, Open Graph and JSON-LD URLs absolute. Thin meta descriptions get a fallback built from the page title.
+- The Worker runs first for every request (`run_worker_first: true`) so it can 301 `www.` to the apex domain. Old WordPress URLs and sitemaps redirect through `_redirects`.
+- The Google tag (`GOOGLE_TAG` in `scripts/redesign/site.py`) loads on every page. `assets/site.js` sends `generate_lead` on form success and `phone_call_click` / `email_click` on contact links; mark them as key events in Google Analytics.
+- `npm test` checks canonicals, sitemap coverage, descriptions and form fallback.
 
 ## Lead dashboard
 
