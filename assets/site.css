@@ -897,3 +897,10 @@ html.dd-sheet-open{overflow:hidden}
 .dd-list.is-float{animation:dd-in .16s cubic-bezier(.22,1,.36,1);transform-origin:top center}
 @media(prefers-reduced-motion:reduce){.dd-list,.dd-list.is-sheet,.dd-list.is-float{animation:none}}
 .quote-dialog:focus{outline:0}
+/* ---------- Lighthouse: contrast (WCAG AA 4.5:1) and lighter mobile hero ---------- */
+.eyebrow,.card__more{color:#237049}
+.eyebrow--light{color:var(--accent)}
+.field input::placeholder,.field textarea::placeholder,.field select:invalid,.dd-btn.is-placeholder .dd-value{color:#66776f}
+@media(max-width:767px){.hero::before{background-image:var(--hero-img-m,var(--hero-img,none))}}
+.toc__title{color:#237049}
+.hero__rating .avatars img{object-fit:contain}

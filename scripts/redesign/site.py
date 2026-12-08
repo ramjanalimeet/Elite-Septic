@@ -1,6 +1,26 @@
 """Shared site data and page chrome (head, header, footer, contact form, popup)."""
 from html import escape
+from pathlib import Path
 from .icons import icon
+
+_ROOT = Path(__file__).resolve().parents[2]
+
+
+def mobile_hero(bg: str | None) -> str | None:
+    """The 524px portrait crop (~40 KB) made for each hero; phones otherwise download the 1920px desktop image."""
+    if not bg or '-d-' not in bg:
+        return None
+    m = bg.replace('-d-', '-m55-')
+    return m if (_ROOT / m.lstrip('/')).exists() else None
+
+
+def hero_style(bg: str | None) -> str:
+    if not bg:
+        return ''
+    m = mobile_hero(bg)
+    return f' style="--hero-img:url({bg})' + (f';--hero-img-m:url({m})' if m else '') + '"'
+
+
 
 PHONE = '(936) 208-3153'
 TEL = 'tel:+19362083153'
@@ -8,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261210'
+ASSET_VERSION = '20261211'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -59,7 +79,12 @@ def head(meta: dict) -> str:
     """meta: title, extra (raw head markup kept from the source page), preload (hero image)."""
     preload = ''.join(f'<link rel="preload" href="{f}" as="font" type="font/woff2" crossorigin>' for f in FONT_FILES)
     if meta.get('preload'):
-        preload += f'<link rel="preload" as="image" href="{e(meta["preload"])}" fetchpriority="high">'
+        m = mobile_hero(meta['preload'])
+        if m:  # each device fetches only the hero it shows (see .hero::before in site.css)
+            preload += (f'<link rel="preload" as="image" href="{e(m)}" media="(max-width: 767px)" fetchpriority="high">'
+                        f'<link rel="preload" as="image" href="{e(meta["preload"])}" media="(min-width: 768px)" fetchpriority="high">')
+        else:
+            preload += f'<link rel="preload" as="image" href="{e(meta["preload"])}" fetchpriority="high">'
     return f'''<!doctype html>
 <html lang="en-US">
 <head>
