@@ -103,8 +103,22 @@
     check: '<path d="M20 6 9 17l-5-5"/>',
     alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
-    chev: '<path d="m6 9 6 6 6-6"/>'
+    chev: '<path d="m6 9 6 6 6-6"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    install: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+    repair: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    inspect: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    replace: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+    maintain: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    drain: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    pipe: '<path d="M3 7h11a5 5 0 0 1 5 5v9"/><path d="M3 11h11a1 1 0 0 1 1 1v9"/>',
+    camera: '<path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>'
   };
+  // One icon per service so the list scans at a glance.
+  const optionIcon = v => /emergency/i.test(v) ? 'alert' : /not sure/i.test(v) ? 'help' : /camera/i.test(v) ? 'camera'
+    : /sewer/i.test(v) ? 'pipe' : /drain/i.test(v) ? 'drain' : /maint/i.test(v) ? 'maintain' : /replace/i.test(v) ? 'replace'
+    : /inspect/i.test(v) ? 'inspect' : /install/i.test(v) ? 'install' : 'repair';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ddUid = 0;
   function enhanceSelect(select) {
     if (select.dataset.dd) return;
@@ -127,10 +141,11 @@
     list.tabIndex = -1;
     list.hidden = true;
     btn.setAttribute('aria-controls', list.id);
-    list.innerHTML = `<li class="dd-head" role="presentation">What do you need help with?</li>` + options.map((o, i) => {
+    // The close "button" is decorative (aria-hidden): keyboard users close with Escape, touch users tap it,
+    // the backdrop, or drag the sheet down. Real buttons don't belong inside a listbox.
+    list.innerHTML = `<li class="dd-head" role="presentation"><span>What do you need help with?</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>` + options.map((o, i) => {
       const urgent = /emergency/i.test(o.value), unsure = /not sure/i.test(o.value);
-      const ic = urgent ? SVG(ICONS.alert) : unsure ? SVG(ICONS.help) : '';
-      return `<li role="option" id="${id}-o${i}" data-value="${o.value.replace(/"/g, '&quot;')}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false">${ic}<span>${o.textContent}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
+      return `<li role="option" id="${id}-o${i}" data-value="${o.value.replace(/"/g, '&quot;')}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false"><span class="dd-ic">${SVG(ICONS[optionIcon(o.value)])}</span><span class="dd-label">${o.textContent}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
     }).join('');
     const label = select.closest('.field')?.querySelector('label');
     if (label) { label.htmlFor = btn.id; label.id ||= id + '-label'; btn.setAttribute('aria-labelledby', `${label.id} ${btn.id}`); list.setAttribute('aria-labelledby', label.id); }
@@ -172,8 +187,11 @@
     };
     addEventListener('scroll', place, {passive: true, capture: true});
     addEventListener('resize', () => { if (!list.hidden) { if (sheet() !== list.classList.contains('is-sheet')) close(false); else place(); } });
-    const open = () => {
+    const open = (viaKeyboard = false) => {
+      if (list.classList.contains('is-closing')) { clearTimeout(closing); finish(false); }
       if (!list.hidden) return;
+      // Only keyboard users need a highlighted row on open; for taps it looks like a pre-selected answer.
+      list.classList.toggle('is-kbd', viaKeyboard);
       document.querySelectorAll('.dd.is-open').forEach(x => x !== wrap && x.ddClose?.(false));
       list.hidden = false;
       wrap.classList.add('is-open');
@@ -202,8 +220,24 @@
       setActive(cur >= 0 ? cur : 0);
       list.focus({preventScroll: true});
     };
+    let closing;
     const close = (refocus = true) => {
       if (list.hidden) return;
+      if (list.classList.contains('is-sheet') && !reducedMotion && !list.classList.contains('is-closing')) {
+        // Let the sheet slide away before hiding it.
+        list.classList.add('is-closing');
+        wrap.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.documentElement.classList.remove('dd-sheet-open');
+        if (refocus) btn.focus({preventScroll: true});
+        closing = setTimeout(() => finish(false), 200);
+        return;
+      }
+      finish(refocus);
+    };
+    const finish = refocus => {
+      if (list.hidden) return;
+      list.classList.remove('is-closing');
       list.hidden = true;
       list.style.transform = '';
       list.style.transition = '';
@@ -233,7 +267,10 @@
       list.style.transition = 'transform .2s ease';
       if (dragDy > Math.min(120, list.offsetHeight * 0.25)) {
         list.style.transform = 'translateY(100%)';
-        setTimeout(() => close(false), 180);
+        setTimeout(() => finish(false), 180);
+        wrap.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.documentElement.classList.remove('dd-sheet-open');
       } else list.style.transform = '';
       dragDy = 0;
     };
@@ -244,11 +281,12 @@
       select.dispatchEvent(new Event('change', {bubbles: true}));
       close();
     };
-    btn.addEventListener('click', () => (list.hidden ? open() : close()));
+    btn.addEventListener('click', ev => (list.hidden || list.classList.contains('is-closing') ? open(ev.detail === 0) : close()));
     btn.addEventListener('keydown', ev => {
-      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(ev.key)) { ev.preventDefault(); open(); }
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(ev.key)) { ev.preventDefault(); open(true); }
     });
     list.addEventListener('keydown', ev => {
+      if (/^(Arrow|Home|End)/.test(ev.key)) list.classList.add('is-kbd');
       if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(active + 1); }
       else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
       else if (ev.key === 'Home') { ev.preventDefault(); setActive(0); }
@@ -266,9 +304,9 @@
     list.addEventListener('click', ev => {
       const li = ev.target.closest('.dd-opt');
       if (li) choose(opts.indexOf(li));
-      else if (ev.target === list && list.classList.contains('is-sheet')) close();
+      else if (ev.target.closest('.dd-x') || (ev.target === list && list.classList.contains('is-sheet'))) close();
     });
-    list.addEventListener('mousemove', ev => { const li = ev.target.closest('.dd-opt'); if (li) setActive(opts.indexOf(li)); });
+    list.addEventListener('mousemove', ev => { const li = ev.target.closest('.dd-opt'); if (li) { list.classList.add('is-kbd'); setActive(opts.indexOf(li)); } });
     document.addEventListener('pointerdown', ev => { if (!list.hidden && !wrap.contains(ev.target)) close(false); });
     select.addEventListener('change', sync);
     sync();
