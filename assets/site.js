@@ -143,10 +143,20 @@
     btn.setAttribute('aria-controls', list.id);
     // The close "button" is decorative (aria-hidden): keyboard users close with Escape, touch users tap it,
     // the backdrop, or drag the sheet down. Real buttons don't belong inside a listbox.
-    list.innerHTML = `<li class="dd-head" role="presentation"><span>What do you need help with?</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>` + options.map((o, i) => {
+    // Rows read like the homeowner's problem: a short title, then a plain-English hint.
+    // <optgroup>s become small section headings.
+    const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    let html = `<li class="dd-head" role="presentation"><span>What do you need help with?</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>`;
+    let group = null;
+    options.forEach((o, i) => {
+      const g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '';
+      if (g && g !== group) html += `<li class="dd-group" role="presentation">${esc(g)}</li>`;
+      group = g;
       const urgent = /emergency/i.test(o.value), unsure = /not sure/i.test(o.value);
-      return `<li role="option" id="${id}-o${i}" data-value="${o.value.replace(/"/g, '&quot;')}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false"><span class="dd-ic">${SVG(ICONS[optionIcon(o.value)])}</span><span class="dd-label">${o.textContent}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
-    }).join('');
+      const hint = o.dataset.hint ? `<span class="dd-h">${esc(o.dataset.hint)}</span>` : '';
+      html += `<li role="option" id="${id}-o${i}" data-value="${esc(o.value)}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false"><span class="dd-ic">${SVG(ICONS[optionIcon(o.value)])}</span><span class="dd-label"><span class="dd-t">${esc(o.textContent)}</span>${hint}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
+    });
+    list.innerHTML = html;
     const label = select.closest('.field')?.querySelector('label');
     if (label) { label.htmlFor = btn.id; label.id ||= id + '-label'; btn.setAttribute('aria-labelledby', `${label.id} ${btn.id}`); list.setAttribute('aria-labelledby', label.id); }
     select.classList.add('dd-native');
@@ -157,6 +167,7 @@
     if (lead) btn.prepend(lead);
     select.eliteFocus = () => btn.focus();
     const opts = [...list.querySelectorAll('.dd-opt')];
+    const title = li => li.querySelector('.dd-t').textContent.trim().toLowerCase();
     let active = -1;
     const sync = () => {
       const o = select.selectedOptions[0];
@@ -296,8 +307,8 @@
       else if (ev.key === 'Tab') close(false);
       else if (ev.key.length === 1) {
         const k = ev.key.toLowerCase();
-        const n = opts.findIndex((li, j) => j > active && li.textContent.trim().toLowerCase().startsWith(k));
-        const m = n >= 0 ? n : opts.findIndex(li => li.textContent.trim().toLowerCase().startsWith(k));
+        const n = opts.findIndex((li, j) => j > active && title(li).startsWith(k));
+        const m = n >= 0 ? n : opts.findIndex(li => title(li).startsWith(k));
         if (m >= 0) setActive(m);
       }
     });
@@ -325,7 +336,28 @@
 
     const select = form.querySelector('select[name="service"]');
     if (select) enhanceSelect(select);
-    const service = () => select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '');
+    // A blank dropdown never blocks a lead: it's sent as "not sure" and we ask on the call.
+    const NOT_SURE = 'Not sure / something else';
+    const service = () => (select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '')) || NOT_SURE;
+    const msg = form.elements.namedItem('message');
+    const msgHint = msg?.placeholder || '';
+    const urgent = $('[data-urgent]', form);
+    const onService = () => {
+      const o = select?.selectedOptions[0];
+      if (msg) msg.placeholder = (o && o.value && o.dataset.msg) || msgHint;
+      if (urgent) urgent.hidden = !/emergency/i.test(select?.value || '');
+    };
+    let quiet = false;
+    select?.addEventListener('change', () => {
+      onService();
+      if (select.value && !quiet) track('service_selected', {service: select.value, form_location: location.pathname});
+    });
+    // Funnel signal: how many visitors start the form vs. send it.
+    let started = false;
+    const start = () => { if (!started) { started = true; track('form_start', {form_location: location.pathname}); } };
+    form.addEventListener('focusin', start);
+    form.addEventListener('change', start);
+    onService();
     const serviceErr = $('[data-error-for="service"]', form);
 
     const go = (n, focus = true) => {
@@ -343,8 +375,10 @@
     form.setService = value => {
       if (select) {
         select.value = [...select.options].some(o => o.value === value) ? value : '';
-        select.dispatchEvent(new Event('change', {bubbles: true}));
-        fieldError(select, '');
+        // Programmatic preselect: update the form without counting it as the visitor's choice.
+        quiet = true;
+        select.dispatchEvent(new Event('change'));
+        quiet = false;
         return;
       }
       const r = $$('input[name="service"]', form).find(x => x.value === value);
@@ -385,7 +419,6 @@
     });
     phone?.addEventListener('blur', () => { if (phone.value && !phoneOk(phone.value)) fieldError(phone, 'Please enter a 10-digit phone number.'); });
     name?.addEventListener('input', () => { if (name.value.trim()) fieldError(name, ''); });
-    select?.addEventListener('change', () => { if (select.value) fieldError(select, ''); });
     email?.addEventListener('blur', () => fieldError(email, emailOk(email.value.trim()) ? '' : 'That email doesn’t look right — or leave it blank.'));
 
     let sending = false;
@@ -394,7 +427,7 @@
       if (sending) return;
       status.textContent = '';
       // validate
-      if (!select && !service()) {
+      if (!select && !form.querySelector('input[name="service"]:checked')) {
         if (serviceErr) serviceErr.hidden = false;
         if (steps.length) go(1);
         else form.querySelector('input[name="service"]')?.focus();
@@ -403,7 +436,6 @@
       let bad = null;
       if (!name.value.trim()) { fieldError(name, 'Please enter your name.'); bad ||= name; }
       if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
-      if (select && !select.value) { fieldError(select, 'Please choose a service — or pick “Not sure”.'); bad ||= select; }
       if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
       if (bad) { (bad.eliteFocus || bad.focus).call(bad); return; }
 

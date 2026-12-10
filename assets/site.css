@@ -904,3 +904,29 @@ html.dd-sheet-open{overflow:hidden}
 @media(max-width:767px){.hero::before{background-image:var(--hero-img-m,var(--hero-img,none))}}
 .toc__title{color:#237049}
 .hero__rating .avatars img{object-fit:contain}
+/* ---------- service dropdown v3: plain-English choices, grouped, never blocking ---------- */
+.dd-label{display:flex;flex-direction:column;gap:2px}
+.dd-t{font-weight:600;line-height:1.25}
+.dd-h{font-size:.8rem;line-height:1.3;color:var(--muted);font-weight:400}
+.dd-opt.is-urgent .dd-h{color:#9a4a3c}
+.dd-opt[aria-selected="true"] .dd-t{font-weight:700}
+.dd-group{padding:12px 10px 4px;font:700 .7rem var(--head);letter-spacing:.09em;text-transform:uppercase;color:#66776f}
+.dd-head+.dd-group{padding-top:4px}
+.dd-list.is-float .dd-head{display:none}
+.dd-list.is-float .dd-group:first-child,.dd-list.is-float .dd-head+.dd-group{padding-top:6px}
+.dd-list.is-dense .dd-h{font-size:.76rem}
+.dd-list.is-dense .dd-group{padding:8px 10px 2px}
+/* Phones: "Not sure" stays in view at the bottom of the sheet, so nobody gets stuck */
+.dd-list.is-sheet .dd-opt{min-height:54px;padding:7px 10px}
+.dd-list.is-sheet .dd-opt.is-unsure{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:1;margin:8px -12px 0;padding:10px 22px calc(12px + env(safe-area-inset-bottom));border-radius:0;background:#fff;box-shadow:0 -10px 16px -12px rgba(15,43,41,.35);border-top:1px solid var(--line)}
+.dd-list.is-sheet .dd-opt.is-unsure::before{display:none}
+.dd-list.is-sheet .dd-opt.is-unsure[aria-selected="true"]{background:#e6f3eb}
+/* Emergency picked: offer the phone line right away */
+.qf-urgent{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--danger-soft);color:#7a2617;font-size:.88rem;line-height:1.4}
+.qf-urgent[hidden]{display:none}
+.qf-urgent .i{width:18px;height:18px;flex:none;margin-top:1px;color:var(--danger)}
+.qf-urgent a{color:#7a2617;font-weight:800;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.dd-list.is-float .dd-opt.is-unsure{position:sticky;bottom:-6px;z-index:1;margin:6px -6px -6px;padding:10px 16px;border-radius:0 0 14px 14px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 16px -12px rgba(15,43,41,.3)}
+.dd-list.is-float .dd-opt.is-unsure::before{display:none}
+@media(hover:hover){.dd-list.is-float .dd-opt.is-unsure:hover{background:#f3f7f6}}
+.dd-list.is-float .dd-opt.is-unsure[aria-selected="true"]{background:#e6f3eb}
