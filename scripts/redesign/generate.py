@@ -297,23 +297,115 @@ def reviews(w: Tag) -> str:
     return f'{summary}<div class="reviews" data-reviews>{"".join(cards)}</div>'
 
 
+# One photo per article, chosen from the site's own job photos to match the topic. The blog
+# index, related-article rows, the author page and each article header all read from here.
+POST_PHOTOS = {
+    'septic-system-costs-east-texas': ('2026/07/Elite-septic-3-opt',
+        'Elite Septic technician walking homeowners through a septic installation plan and price'),
+    'warning-signs-septic-system-failing': ('2026/10/Technician-Diagnosing-Septic-Access-Riser-new-opt',
+        'Technician diagnosing a septic problem at an open access riser'),
+    'septic-permits-angelina-county-texas': ('2026/10/Septic-Installation-at-a-Rural-Home-2-opt',
+        'New septic tank and piping laid out for inspection before the system is covered'),
+    'aerobic-vs-conventional-septic-systems': ('2026/10/Frame-12-opt',
+        'Technician servicing the control panel of an aerobic septic system'),
+    'what-size-septic-tank-do-i-need-texas': ('2026/07/Septic-installation-opt',
+        'Septic tank set in an excavated trench during a new installation'),
+    'what-not-to-flush-septic-system': ('2026/10/Frame-25-opt',
+        'Technician running a drain cleaning machine to clear a blocked line'),
+    'septic-inspection-before-buying-home-lufkin': ('2026/09/septic-inspection-lufkin-tx-opt',
+        'Elite Septic inspector checking an open septic tank in Lufkin, TX'),
+    'why-drainfields-fail': ('2026/10/Elite-Septic-owner-measuring-sludge-levels-during-a-septic-tank-inspection-at-an-East-Texas-home-opt',
+        'Elite Septic owner measuring sludge levels in a septic tank'),
+}
+AUTHOR_PHOTO = '/wp-content/uploads/2026/09/Damon-Malnar-300x300.jpg'
+_post_info_cache: dict = {}
+
+
+def post_slug(href: str) -> str:
+    m = re.match(r'^(?:https?://[^/]+)?/blog/([^/]+)/?$', href or '')
+    return m.group(1) if m and m.group(1) != 'author' else ''
+
+
+def photo_variant(base: str, width: int) -> tuple[str, int, int]:
+    """A resized copy of an upload (WordPress names them name-WxH.webp), with its size."""
+    folder = ROOT / 'wp-content/uploads' / base.rsplit('/', 1)[0]
+    name = base.rsplit('/', 1)[1]
+    for f in sorted(folder.glob(f'{name}-{width}x*.webp')):
+        h = re.search(rf'-{width}x(\d+)\.webp$', f.name)
+        if h:
+            return f'/wp-content/uploads/{base.rsplit("/", 1)[0]}/{f.name}', width, int(h.group(1))
+    return f'/wp-content/uploads/{base}.webp', 1600, 900
+
+
+def post_info(slug: str) -> dict:
+    """Photo, date, category and reading time for an article, read from its source page."""
+    if slug in _post_info_cache:
+        return _post_info_cache[slug]
+    info = {'slug': slug, 'date': '', 'category': 'Septic guide', 'minutes': 0, 'photo': None}
+    src = SRC / 'blog' / slug / 'index.html'
+    if src.exists():
+        soup = BeautifulSoup(src.read_text(encoding='utf-8'), 'lxml')
+        for w in soup.select('.elementor-widget-text-editor'):
+            t = w.get_text(' ', strip=True)
+            if re.search(r'20\d\d', t) and '·' in t:
+                bits = [b.strip() for b in t.split('·')]
+                info['date'] = bits[0]
+                if len(bits) > 2:
+                    info['category'] = bits[2]
+                break
+        root = soup.select_one('[data-elementor-type="wp-post"]') or soup
+        words = sum(len(w.get_text(' ', strip=True).split()) for w in root.select('.elementor-widget-text-editor'))
+        info['minutes'] = max(3, round(words / 230))
+    if slug in POST_PHOTOS:
+        base, alt = POST_PHOTOS[slug]
+        info['photo'] = {'alt': alt, 'sm': photo_variant(base, 768), 'lg': photo_variant(base, 1024)}
+    _post_info_cache[slug] = info
+    return info
+
+
+def post_photo(info: dict, sizes: str, eager: bool = False, alt: bool = False) -> str:
+    ph = info.get('photo')
+    if not ph:
+        return ''
+    (sm, sw, sh), (lg, lw, _) = ph['sm'], ph['lg']
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img src="{e(sm)}" srcset="{e(sm)} {sw}w, {e(lg)} {lw}w" sizes="{sizes}" '
+            f'alt="{e(ph["alt"]) if alt else ""}" width="{sw}" height="{sh}" {load} decoding="async">')
+
+
+def short_date(d: str) -> str:
+    return re.sub(r'^(January|February|March|April|May|June|July|August|September|October|November|December)',
+                  lambda m: m.group(1)[:3], d)
+
+
+def post_card(href: str, title: str, excerpt: str = '', feature: bool = False) -> str:
+    info = post_info(post_slug(href))
+    meta_bits = [b for b in [short_date(info['date']), f'{info["minutes"]} min read' if info['minutes'] else ''] if b]
+    meta = (f'<p class="card__meta"><span class="card__cat">{e(info["category"])}</span>'
+            f'<span>{" · ".join(e(b) for b in meta_bits)}</span></p>')
+    sizes = '(min-width: 980px) 640px, 100vw' if feature else '(min-width: 980px) 380px, (min-width: 600px) 50vw, 85vw'
+    byline = (f'<p class="card__by"><img src="{AUTHOR_PHOTO}" alt="" width="32" height="32" loading="lazy">'
+              f'<span>Damon Malnar<small>Owner, TCEQ licensed installer</small></span></p>') if feature else ''
+    return (f'<article class="card card--post{" card--feature" if feature else ""}">'
+            f'<a class="card__media" href="{e(href)}" tabindex="-1" aria-hidden="true">{post_photo(info, sizes)}</a>'
+            f'<div class="card__body">{meta}<h3 class="card__title"><a href="{e(href)}">{e(title)}</a></h3>'
+            f'{f"<p>{e(excerpt)}</p>" if excerpt else ""}{byline}'
+            f'<span class="card__more">Read the guide {icon("arrow-right")}</span></div></article>')
+
+
 def blog_cards(w: Tag) -> str:
     cards = []
+    here = post_slug(PAGE.get('path', ''))
+    index = PAGE.get('path') == '/blog/'
     for c in w.select('.elementskit-post-image-card, .elementskit-post-card, .elementskit-blog-block-post'):
         a = c.select_one('.entry-title a') or c.find('a')
-        if not a:
+        if not a or not post_slug(a['href']) or post_slug(a['href']) == here:
             continue
-        img = c.find('img')
-        src = fix_img_src(img.get('src') if img else '')
         ex = c.find('p')
-        date = text(c.select_one('.post-meta-list, .meta-date'))
-        media = (f'<img src="{e(src)}" alt="" loading="lazy" decoding="async" width="768" height="432">' if src else '')
-        cards.append(f'<article class="card card--post"><a class="card__media" href="{e(a["href"])}" tabindex="-1" aria-hidden="true">{media}</a>'
-                     f'<div class="card__body">{f"<p class=card__meta>{e(date)}</p>" if date else ""}'
-                     f'<h3 class="card__title"><a href="{e(a["href"])}">{e(text(a))}</a></h3>'
-                     f'{f"<p>{e(text(ex))}</p>" if ex else ""}'
-                     f'<span class="card__more">Read the guide {icon("arrow-right")}</span></div></article>')
-    return f'<div class="grid grid--3 grid--posts">{"".join(cards)}</div>'
+        cards.append(post_card(a['href'], text(a), text(ex) if ex else '', feature=index and not cards))
+    if index and cards:
+        return f'{cards[0]}<div class="grid grid--3 grid--posts grid--blog">{"".join(cards[1:])}</div>'
+    return f'<div class="grid grid--3 grid--posts">{"".join(cards[:3])}</div>'
 
 
 def loc_grid(w: Tag) -> str:
@@ -1025,7 +1117,10 @@ def build_post(soup, path) -> str:
             continue
         if t == 'text-editor' and text(w).startswith('In this article'):
             links = ''.join(f'<li><a href="{e(a["href"])}">{e(text(a))}</a></li>' for a in w.find_all('a'))
-            parts.append(f'<nav class="toc" aria-label="In this article"><p class="toc__title">In this article</p><ul>{links}</ul></nav>')
+            n = len(w.find_all('a'))
+            parts.append(f'<nav class="toc" aria-label="In this article"><details class="toc__details" open data-toc>'
+                         f'<summary class="toc__title">In this article<span class="toc__count">{n} sections</span>{icon("chevron-down")}</summary>'
+                         f'<ul>{links}</ul></details></nav>')
         elif t == 'heading':
             tag, txt = heading_tag(w)
             tag = 'h2' if tag in ('h1', 'h2') else tag
@@ -1048,8 +1143,7 @@ def build_post(soup, path) -> str:
     for href in re.findall(r'href="#([^"]+)"', article_html):
         if f'id="{href}"' not in article_html:
             pass
-    author_img = '/wp-content/uploads/2026/09/Damon-Malnar-300x300.jpg'
-    author = f'''<aside class="author-box"><img src="{author_img}" alt="Damon Malnar" width="96" height="96" loading="lazy">
+    author = f'''<aside class="author-box"><img src="{AUTHOR_PHOTO}" alt="Damon Malnar" width="96" height="96" loading="lazy">
       <div><p class="eyebrow">Written by</p><p class="author-box__name"><a href="/blog/author/damon-malnar/">Damon Malnar</a></p>
       <p>Owner &amp; founder of Elite Septic Service. 10 years installing, repairing and inspecting septic systems across East Texas. TCEQ licensed installer, site evaluator and maintenance provider.</p></div></aside>'''
     related = next((w for w in ws if wtype(w) == 'elementskit-blog-posts'), None)
@@ -1058,15 +1152,19 @@ def build_post(soup, path) -> str:
     if nxt and nxt.find('a'):
         a = nxt.find('a')
         nxt_html = f'<a class="next-post" href="{e(a["href"])}"><small>Next article</small><strong>{e(text(a))}</strong>{icon("arrow-right")}</a>'
-    meta = text(meta_w) if meta_w else ''
+    info = post_info(post_slug(path))
     bg = hero_image(str(soup))
-    main = f'''<section class="hero hero--post">
-  <div class="wrap hero__in"><div class="hero__content">
+    photo = post_photo(info, '(min-width: 980px) 520px, 100vw', eager=True, alt=True)
+    when = ' · '.join(b for b in [info['date'], f"{info['minutes']} min read" if info['minutes'] else ''] if b)
+    main = f'''<section class="hero hero--post{' hero--post-photo' if photo else ''}">
+  <div class="wrap hero__in post-hero"><div class="hero__content">
     {breadcrumbs(path, 'Article')}
-    <p class="eyebrow eyebrow--light">Septic guide</p>
+    <p class="eyebrow eyebrow--light">{e(info['category'])}</p>
     <h1>{e(h1)}</h1>
-    {f'<p class="post-meta">{e(meta)}</p>' if meta else ''}
-  </div></div>
+    <div class="byline"><img src="{AUTHOR_PHOTO}" alt="" width="44" height="44">
+      <p><a href="/blog/author/damon-malnar/">Damon Malnar</a><small>{e(when)}</small></p></div>
+  </div>
+  {f'<figure class="post-hero__photo">{photo}</figure>' if photo else ''}</div>
 </section>
 <div class="wrap post-layout">
   <article class="post prose prose--article">{article_html}{author}{nxt_html}</article>
@@ -1107,20 +1205,19 @@ def build_author(soup, path) -> str:
     photo_alt = photo.get('alt', '') if photo else ''
     hero.decompose()
     sections = []
+    article_count = [0]
     for i, s in enumerate(m.find_all('section', recursive=False)):
         parts = []
         if s.select('.esa__card'):
             cards = []
             for c in s.select('.esa__card'):
                 a = c.select_one('.esa__cardBody a') or c.find('a')
-                img = c.find('img')
-                src = fix_img_src(img.get('src')) if img else None
-                media = f'<img src="{e(src)}" alt="" loading="lazy" decoding="async" width="768" height="432">' if src else ''
-                meta, ex = c.select_one('.esa__cardMeta'), c.select_one('.esa__excerpt')
-                cards.append(f'<article class="card card--post"><a class="card__media" href="{e(a["href"])}" tabindex="-1" aria-hidden="true">{media}</a>'
-                             f'<div class="card__body">{f"<p class=card__meta>{e(text(meta))}</p>" if meta else ""}'
-                             f'<h3 class="card__title"><a href="{e(a["href"])}">{e(text(c.find(["h2", "h3"]) or a))}</a></h3>'
-                             f'{f"<p>{e(text(ex))}</p>" if ex else ""}<span class="card__more">Read the guide {icon("arrow-right")}</span></div></article>')
+                # Skip retired guides (the content policy points their links elsewhere).
+                if not a or not post_slug(a['href']):
+                    continue
+                ex = c.select_one('.esa__excerpt')
+                cards.append(post_card(a['href'], text(c.find(["h2", "h3"]) or a), text(ex) if ex else ''))
+            article_count[0] = len(cards)
             h = s.find('h2')
             sections.append(f'<section class="section"><div class="wrap"><div class="section-head"><h2>{e(text(h) if h else "Articles")}</h2></div>'
                             f'<div class="grid grid--3">{"".join(cards)}</div></div></section>')
@@ -1141,7 +1238,11 @@ def build_author(soup, path) -> str:
                 parts.append(f'<div class="prose">{clean_html(col)}</div>')
         bg = ' section--soft' if i % 2 else ''
         sections.append(f'<section class="section{bg}"><div class="wrap"><div class="split split--even">{"".join(parts)}</div></div></section>')
-    main = f'''<section class="hero hero--simple hero--author"><div class="wrap hero__in"><div class="hero__content author-hero">
+    # The "N articles published" fact comes from the old page; count what is actually listed.
+    if article_count[0]:
+        facts = re.sub(r'\d+ articles published', f'{article_count[0]} articles published', facts)
+    team = photo_variant('2026/08/Elite-septic-team-opt', 1024)[0]
+    main = f'''<section class="hero hero--simple hero--author" style="--hero-img:url({team});--hero-img-m:url({photo_variant('2026/08/Elite-septic-team-opt', 768)[0]})"><div class="wrap hero__in"><div class="hero__content author-hero">
     {f'<img class="author-hero__photo" src="{e(src)}" alt="{e(photo_alt)}" width="200" height="200">' if src else ''}
     <div>{breadcrumbs(path, name)}<p class="eyebrow eyebrow--light">About the author</p><h1>{e(name)}</h1><p class="hero__sub">{e(role)}</p>
     <p class="hero__lead">{e(lede)}</p><ul class="ticks ticks--light ticks--inline">{facts}</ul></div></div></div></section>

@@ -61,6 +61,9 @@
   });
   addEventListener('resize', () => { if (innerWidth >= 1100 && nav?.classList.contains('is-open')) setNav(false); });
 
+  /* ---------- article contents: collapsed on phones so the article starts sooner ---------- */
+  if (innerWidth < 768) $$('[data-toc]').forEach(d => { d.open = false; });
+
   /* ---------- lazy map ---------- */
   const maps = $$('[data-map] iframe[data-src]');
   if (maps.length) {
