@@ -1007,3 +1007,67 @@ html.dd-sheet-open{overflow:hidden}
   .dd-list.is-pop .dd-opt:not([aria-selected="true"]) .dd-tick{display:none}
   .dd-list.is-pop .dd-opt.is-urgent .dd-t{font-size:.88rem;letter-spacing:-.01em}
 }
+/* ---------- blog, articles and author: photo-led cards and headers ---------- */
+.card--post .card__meta{flex-wrap:wrap;justify-content:space-between;gap:6px 10px;font-size:.8rem}
+.card__cat{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:#e6f3eb;color:#1f6b45;font:700 .7rem/1.3 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.card--post .card__title{line-height:1.3;margin-top:4px}
+.card--post .card__title a{text-decoration:none;color:inherit}
+.card--post:hover .card__title a{color:#1f6b45}
+.card--post .card__body>p:not(.card__meta):not(.card__by){color:var(--muted);font-size:.93rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card--post .card__media{position:relative}
+.card--post .card__media::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(0deg,rgba(9,30,28,.18),transparent);pointer-events:none}
+.card--post .card__more .i{transition:transform .2s ease}
+.card--post:hover .card__more .i{transform:translateX(4px)}
+/* featured (newest) article on the blog index */
+.card--feature{margin-bottom:clamp(20px,3vw,32px)}
+.card__by{display:flex;align-items:center;gap:10px;margin:14px 0 0!important;font:700 .9rem/1.25 var(--head);color:var(--ink)}
+.card__by img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.card__by small{display:block;font:400 .8rem var(--body);color:var(--muted)}
+@media(min-width:768px){
+  .card--feature{display:grid;grid-template-columns:1.25fr 1fr}
+  .card--feature .card__media{aspect-ratio:auto;min-height:340px;height:100%}
+  .card--feature .card__body{padding:clamp(24px,3.2vw,40px);justify-content:center}
+  .card--feature .card__title{font-size:clamp(1.4rem,2.2vw,1.9rem);line-height:1.2}
+  .card--feature .card__body>p:not(.card__meta):not(.card__by){font-size:1rem;-webkit-line-clamp:4}
+  .card--feature .card__more{margin-top:18px}
+}
+@media(max-width:767px){
+  /* blog index: a clean vertical list instead of a swipe row */
+  .grid--blog{display:grid;grid-template-columns:1fr;gap:16px;margin:0;padding:0;overflow:visible}
+  .grid--blog>.card{flex:none}
+  .card--feature .card__title{font-size:1.3rem}
+}
+@media(min-width:600px) and (max-width:767px){.grid--blog{grid-template-columns:1fr 1fr}}
+/* article header: text left, photo right */
+.byline{display:flex;align-items:center;gap:12px;margin-top:22px}
+.byline img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px rgba(244,197,66,.9)}
+.byline p{margin:0;display:flex;flex-direction:column;gap:2px;font:700 .98rem/1.25 var(--head)}
+.byline a{color:#fff;text-decoration:none}
+.byline a:hover{text-decoration:underline;text-underline-offset:3px}
+.byline small{font:400 .88rem var(--body);color:#cfe0db}
+.post-hero__photo{margin:0;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);background:#173a35}
+.post-hero__photo img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/10}
+@media(min-width:980px){
+  .hero--post-photo .post-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,4vw,56px);align-items:center}
+  .hero--post-photo .hero__content{max-width:none}
+  .hero--post-photo h1{font-size:clamp(2rem,3.2vw,2.75rem)}
+}
+@media(max-width:979px){
+  .post-hero__photo{margin-top:26px}
+  .post-hero__photo img{aspect-ratio:16/9}
+}
+/* author page: team photo behind the header */
+.hero--author::after{background:linear-gradient(100deg,rgba(9,30,28,.95) 0%,rgba(10,34,31,.88) 50%,rgba(12,40,37,.7) 100%)}
+.author-hero__photo{box-shadow:0 0 0 4px rgba(244,197,66,.85),0 20px 40px -16px rgba(0,0,0,.6)}
+/* featured card: the photo fills the card instead of setting its height */
+@media(min-width:768px){
+  .card--feature .card__media{position:relative;min-height:360px}
+  .card--feature .card__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+}
+/* article contents: a collapsible box */
+.toc__details>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;margin:0!important}
+.toc__details>summary::-webkit-details-marker{display:none}
+.toc__count{margin-left:auto;font:600 .78rem var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.toc__details>summary .i{width:18px;height:18px;color:var(--leaf);transition:transform .2s ease}
+.toc__details[open]>summary .i{transform:rotate(180deg)}
+.toc__details[open]>summary{margin-bottom:10px!important}
