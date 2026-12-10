@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261214'
+ASSET_VERSION = '20261215'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.

@@ -182,9 +182,9 @@
       list.setAttribute('aria-activedescendant', opts[active].id);
       opts[active].scrollIntoView({block: 'nearest'});
     };
-    // Phones get a bottom sheet; larger screens a centred popup. Both sit over a backdrop
-    // that fades in and catches outside taps, so a tap never falls through to the page.
-    const sheet = () => innerWidth < 600;
+    // Every screen size gets the same centred popup over a backdrop that fades in and
+    // catches outside taps, so a tap never falls through to the page.
+    const sheet = () => false;
     const backdrop = document.createElement('div');
     backdrop.className = 'dd-backdrop';
     backdrop.hidden = true;
