@@ -961,3 +961,30 @@ html.dd-sheet-open{overflow:hidden}
 @keyframes dd-tick{from{transform:scale(.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.dd-backdrop{transition:none}.dd-list.is-pop,.dd-list.is-pop.is-closing{animation:none}.dd-opt[aria-selected="true"] .dd-tick{animation:none}}
 .dd-raise{z-index:300!important}
+/* ---------- service dropdown v5: clean single-line service list, all devices ---------- */
+.dd-t{font-weight:500;font-size:.98rem;line-height:1.3;letter-spacing:-.005em}
+.dd-opt[aria-selected="true"] .dd-t{font-weight:700}
+.dd-opt.is-urgent .dd-t{font-weight:600}
+.dd-opt.is-urgent{position:relative;margin-bottom:9px}
+.dd-opt.is-urgent::after{content:"";position:absolute;left:10px;right:10px;bottom:-5px;border-top:1px solid var(--line)}
+.dd-list.is-pop{width:min(420px,calc(100vw - 48px))}
+.dd-list.is-pop .dd-head{padding:16px 14px 12px 20px;font-size:1.02rem}
+.dd-list.is-pop .dd-head+.dd-opt{margin-top:8px}
+.dd-list.is-pop .dd-opt{min-height:50px;padding:7px 12px;gap:13px}
+.dd-list.is-pop .dd-opt>.dd-ic{width:34px;height:34px;border-radius:10px}
+.dd-list.is-pop .dd-opt.is-unsure{padding:10px 22px 12px}
+.dd-list.is-sheet .dd-head+.dd-opt{margin-top:4px}
+.dd-list.is-sheet .dd-opt{min-height:54px;gap:14px}
+.dd-list.is-sheet .dd-t{font-size:1.02rem}
+.dd-opt .dd-tick{margin-left:auto}
+.dd-opt.is-unsure .dd-t{color:var(--muted)}
+.dd-opt.is-unsure[aria-selected="true"] .dd-t{color:var(--ink)}
+/* small phones: keep every service name on one line */
+@media(max-width:380px){
+  .dd-list.is-sheet{padding-left:8px;padding-right:8px}
+  .dd-list.is-sheet .dd-opt{gap:10px;padding:7px 8px;min-height:50px}
+  .dd-list.is-sheet .dd-opt>.dd-ic{width:34px;height:34px;border-radius:10px}
+  .dd-list.is-sheet .dd-t{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dd-list.is-sheet .dd-tick{width:18px;height:18px}
+  .dd-list.is-sheet .dd-opt.is-unsure{margin:8px -8px 0;padding-left:16px;padding-right:16px}
+}

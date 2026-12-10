@@ -146,7 +146,7 @@
     // Rows read like the homeowner's problem: a short title, then a plain-English hint.
     // <optgroup>s become small section headings.
     const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    let html = `<li class="dd-head" role="presentation"><span>What do you need help with?</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>`;
+    let html = `<li class="dd-head" role="presentation"><span>Choose a service</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>`;
     let group = null;
     options.forEach((o, i) => {
       const g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '';

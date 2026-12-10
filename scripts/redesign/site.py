@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261213'
+ASSET_VERSION = '20261214'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -206,49 +206,29 @@ def footer(final: bool = True) -> str:
 _uid = [0]
 
 
-# The service dropdown speaks the homeowner's language: what they're dealing with, not
-# our trade names. The stored value stays the service name, so the lead inbox, emails
-# and service-page preselection don't change. Each choice also gets a hint under it and
-# a matching prompt for the message box.
-SERVICE_GROUPS = [
-    ('Need help now', [
-        ('emergency', 'Emergency: sewage backing up', 'Overflowing, backing up or alarm going off. We answer 24/7.',
-         'What’s happening right now, and your address'),
-    ]),
-    ('Something’s wrong', [
-        ('repair', 'Septic problem or repair', 'Slow drains, gurgling, bad smells or a soggy yard',
-         'What are you noticing, and since when? Your town or address'),
-        ('drain', 'Clogged or slow drains', 'Sinks, tubs or toilets draining slowly or backing up',
-         'Which drains, and since when? Your town or address'),
-        ('sewer', 'Broken or blocked sewer line', 'Roots, cracks or leaks in the pipe out to the tank',
-         'What are you seeing, and your town or address'),
-        ('replacement', 'Replace a failed system', 'The system is old, failing or can’t be repaired',
-         'Roughly how old is the system, what’s going wrong, and your town'),
-    ]),
-    ('Planning ahead', [
-        ('inspection', 'Septic inspection', 'Buying or selling a home, or a routine check',
-         'Property address, and a closing date if you have one'),
-        ('maintenance', 'Routine maintenance', 'Keep the system healthy and avoid costly repairs',
-         'When was the system last serviced? Your town or address'),
-        ('installation', 'New septic system', 'New build, new land or adding a system',
-         'Where is the property, and is it a new build?'),
-        ('camera', 'Sewer camera inspection', 'See inside the pipes to find the problem',
-         'What problem are you seeing, and your address'),
-    ]),
+# Service dropdown: the plain service names, emergency first. Each choice also sets a
+# matching prompt for the message box.
+SERVICE_CHOICES = [
+    ('emergency', 'Emergency — I need help now', 'What’s happening right now, and your address'),
+    ('maintenance', 'Septic System Maintenance', 'When was the system last serviced? Your town or address'),
+    ('repair', 'Septic Tank Repair', 'What are you noticing, and since when? Your town or address'),
+    ('inspection', 'Septic Tank Inspection', 'Property address, and a closing date if you have one'),
+    ('installation', 'Septic Tank Installation', 'Where is the property, and is it a new build?'),
+    ('replacement', 'Septic System Replacement', 'Roughly how old is the system, what’s going wrong, and your town'),
+    ('drain', 'Drain Cleaning', 'Which drains, and since when? Your town or address'),
+    ('sewer', 'Sewer Line Repair', 'What are you seeing, and your town or address'),
+    ('camera', 'Sewer Camera Inspection', 'What problem are you seeing, and your address'),
 ]
-NOT_SURE_CHOICE = ('Not sure, help me figure it out', 'Tell us what’s happening and we’ll advise',
-                   'Describe what’s happening and we’ll figure out the rest')
+NOT_SURE_CHOICE = ('Not sure — please advise', 'Describe what’s happening and we’ll figure out the rest')
 MESSAGE_PLACEHOLDER = 'Your town or address, what’s happening, and the best time to call'
 
 
 def _service_options(selected: str = '') -> str:
-    def opt(value, title, hint, msg):
+    def opt(value, label, msg):
         sel = ' selected' if value == selected else ''
-        return f'<option value="{e(value)}" data-hint="{e(hint)}" data-msg="{e(msg)}"{sel}>{e(title)}</option>'
-    opts = ['<option value=""{}>Choose the closest match…</option>'.format('' if selected else ' selected')]
-    for group, items in SERVICE_GROUPS:
-        inner = ''.join(opt(SERVICE_BY_KEY[k], t, h, m) for k, t, h, m in items)
-        opts.append(f'<optgroup label="{e(group)}">{inner}</optgroup>')
+        return f'<option value="{e(value)}" data-msg="{e(msg)}"{sel}>{e(label)}</option>'
+    opts = ['<option value=""{}>Choose a service…</option>'.format('' if selected else ' selected')]
+    opts += [opt(SERVICE_BY_KEY[k], label, msg) for k, label, msg in SERVICE_CHOICES]
     opts.append(opt(NOT_SURE, *NOT_SURE_CHOICE))
     return ''.join(opts)
 
@@ -267,7 +247,7 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     <p class="qf-sub">{e(sub)}</p>
   </div>
   <div class="qf-grid">
-    <div class="field field--full field--service"><label for="{u}-service">What do you need help with?</label>
+    <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
       <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
       <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
     <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
