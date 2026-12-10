@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261215'
+ASSET_VERSION = '20261216'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -234,8 +234,8 @@ def _service_options(selected: str = '') -> str:
 
 
 def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
-    """Single-page lead form. The easy question (what's wrong) comes first; only name and
-    phone are required, so the dropdown can never stop someone from sending a request."""
+    """Single-page lead form. Only name and phone are required, so the service dropdown
+    can never stop someone from sending a request."""
     _uid[0] += 1
     u = f'q{_uid[0]}'
     title = title or 'Get a free estimate'
@@ -247,13 +247,13 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     <p class="qf-sub">{e(sub)}</p>
   </div>
   <div class="qf-grid">
-    <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
-      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
-      <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
     <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("user")}<input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Your name" maxlength="120"></div></div>
     <div class="field"><label for="{u}-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("phone")}<input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div></div>
+    <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
+      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
+      <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
     <div class="field field--full"><label for="{u}-email">Email <span class="opt">(optional)</span></label>
       <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div></div>
     <div class="field field--full"><label for="{u}-msg">Message <span class="opt">(optional)</span></label>
