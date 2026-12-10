@@ -62,7 +62,11 @@ test('form fallback rejects missing fields, foreign origins and fills nothing fr
   let e = env();
   let res = await worker.fetch(form({ name: 'Pat' }), e, ctx);
   assert.equal(res.status, 400);
-  assert.match(await res.text(), /Name, phone, and service are required/);
+  assert.match(await res.text(), /Name and phone are required/);
+  // A blank service never blocks a lead: it is saved as "not sure".
+  res = await worker.fetch(form({ name: 'Pat Doe', phone: '(936) 555-0100', service: '' }), e, ctx);
+  assert.equal(res.status, 303);
+  assert.deepEqual(e.saved.pop(), ['Pat Doe', '(936) 555-0100', '', 'Not sure / something else', '']);
   res = await worker.fetch(form({ name: 'Pat', phone: '1', service: 'x' }, '/api/submissions', 'https://evil.example'), e, ctx);
   assert.equal(res.status, 403);
   res = await worker.fetch(form({ name: 'Bot', phone: '1', service: 'x', website: 'spam.example' }), e, ctx);

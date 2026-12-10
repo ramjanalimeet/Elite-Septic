@@ -143,10 +143,20 @@
     btn.setAttribute('aria-controls', list.id);
     // The close "button" is decorative (aria-hidden): keyboard users close with Escape, touch users tap it,
     // the backdrop, or drag the sheet down. Real buttons don't belong inside a listbox.
-    list.innerHTML = `<li class="dd-head" role="presentation"><span>What do you need help with?</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>` + options.map((o, i) => {
+    // Rows read like the homeowner's problem: a short title, then a plain-English hint.
+    // <optgroup>s become small section headings.
+    const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    let html = `<li class="dd-head" role="presentation"><span>Choose a service</span><span class="dd-x" aria-hidden="true">${SVG(ICONS.x)}</span></li>`;
+    let group = null;
+    options.forEach((o, i) => {
+      const g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '';
+      if (g && g !== group) html += `<li class="dd-group" role="presentation">${esc(g)}</li>`;
+      group = g;
       const urgent = /emergency/i.test(o.value), unsure = /not sure/i.test(o.value);
-      return `<li role="option" id="${id}-o${i}" data-value="${o.value.replace(/"/g, '&quot;')}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false"><span class="dd-ic">${SVG(ICONS[optionIcon(o.value)])}</span><span class="dd-label">${o.textContent}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
-    }).join('');
+      const hint = o.dataset.hint ? `<span class="dd-h">${esc(o.dataset.hint)}</span>` : '';
+      html += `<li role="option" id="${id}-o${i}" data-value="${esc(o.value)}" class="dd-opt${urgent ? ' is-urgent' : ''}${unsure ? ' is-unsure' : ''}" aria-selected="false"><span class="dd-ic">${SVG(ICONS[optionIcon(o.value)])}</span><span class="dd-label"><span class="dd-t">${esc(o.textContent)}</span>${hint}</span>${SVG(ICONS.check).replace('class="i"', 'class="i dd-tick"')}</li>`;
+    });
+    list.innerHTML = html;
     const label = select.closest('.field')?.querySelector('label');
     if (label) { label.htmlFor = btn.id; label.id ||= id + '-label'; btn.setAttribute('aria-labelledby', `${label.id} ${btn.id}`); list.setAttribute('aria-labelledby', label.id); }
     select.classList.add('dd-native');
@@ -157,6 +167,7 @@
     if (lead) btn.prepend(lead);
     select.eliteFocus = () => btn.focus();
     const opts = [...list.querySelectorAll('.dd-opt')];
+    const title = li => li.querySelector('.dd-t').textContent.trim().toLowerCase();
     let active = -1;
     const sync = () => {
       const o = select.selectedOptions[0];
@@ -171,51 +182,37 @@
       list.setAttribute('aria-activedescendant', opts[active].id);
       opts[active].scrollIntoView({block: 'nearest'});
     };
-    const sheet = () => innerWidth < 600;
-    const place = () => {
-      if (list.hidden || list.classList.contains('is-sheet')) return;
-      const r = btn.getBoundingClientRect();
-      // Page may be scaled with CSS zoom: rects are in screen px, styles in CSS px.
-      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-      const below = innerHeight - r.bottom - 12, above = r.top - 12;
-      const full = list.scrollHeight * z + 4;  // whole list, in screen px
-      const up = below < Math.min(full, 240) && above > below + 80;
-      const max = Math.min(full, Math.max(160, up ? above : below));
-      const px = v => v / z + 'px';
-      Object.assign(list.style, {left: px(r.left), width: px(r.width), maxHeight: px(max),
-        top: up ? 'auto' : px(r.bottom + 6), bottom: up ? px(innerHeight - r.top + 6) : 'auto'});
-    };
-    addEventListener('scroll', place, {passive: true, capture: true});
-    addEventListener('resize', () => { if (!list.hidden) { if (sheet() !== list.classList.contains('is-sheet')) close(false); else place(); } });
+    // Every screen size gets the same centred popup over a backdrop that fades in and
+    // catches outside taps, so a tap never falls through to the page.
+    const sheet = () => false;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'dd-backdrop';
+    backdrop.hidden = true;
+    wrap.append(backdrop);
+    backdrop.addEventListener('click', () => close(false));
+    addEventListener('resize', () => { if (!list.hidden && sheet() !== list.classList.contains('is-sheet')) close(false); });
     const open = (viaKeyboard = false) => {
       if (list.classList.contains('is-closing')) { clearTimeout(closing); finish(false); }
       if (!list.hidden) return;
       // Only keyboard users need a highlighted row on open; for taps it looks like a pre-selected answer.
       list.classList.toggle('is-kbd', viaKeyboard);
       document.querySelectorAll('.dd.is-open').forEach(x => x !== wrap && x.ddClose?.(false));
-      list.hidden = false;
-      wrap.classList.add('is-open');
+      list.removeAttribute('style');
       list.classList.toggle('is-sheet', sheet());
-      list.classList.toggle('is-float', !sheet());
-      if (sheet()) list.removeAttribute('style');
-      else {
-        list.style.maxHeight = 'none';
-        list.classList.toggle('is-dense', innerHeight < 760);
-        const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-        const need = list.scrollHeight * z + 20;
-        const r = btn.getBoundingClientRect();
-        const missing = need - (innerHeight - r.bottom);
-        if (missing > 0) {
-          const box = btn.closest('.quote-dialog__panel');
-          // Scroll just enough to reveal the whole list, never past the field itself.
-          const amount = Math.min(missing, Math.max(0, r.top - 80));
-          if (box) box.scrollTop += amount / z;
-          else scrollBy({top: amount / z, behavior: 'instant'});
-        }
+      list.classList.toggle('is-pop', !sheet());
+      backdrop.hidden = false;
+      list.hidden = false;
+      void backdrop.offsetWidth;  // start the fade from transparent
+      wrap.classList.add('is-open');
+      // Sections like the hero are their own layer, below the sticky header: lift them
+      // while the popup is open so the backdrop covers the whole page, header included.
+      for (let el = wrap.parentElement; el && el !== document.body; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.isolation === 'isolate' || (cs.zIndex !== 'auto' && cs.position !== 'static')) el.classList.add('dd-raise');
       }
-      place();
-      if (sheet()) document.documentElement.classList.add('dd-sheet-open');
+      document.documentElement.classList.add('dd-sheet-open');
       btn.setAttribute('aria-expanded', 'true');
+      list.scrollTop = 0;
       const cur = opts.findIndex(li => li.dataset.value === select.value);
       setActive(cur >= 0 ? cur : 0);
       list.focus({preventScroll: true});
@@ -223,14 +220,14 @@
     let closing;
     const close = (refocus = true) => {
       if (list.hidden) return;
-      if (list.classList.contains('is-sheet') && !reducedMotion && !list.classList.contains('is-closing')) {
-        // Let the sheet slide away before hiding it.
+      if (!reducedMotion && !list.classList.contains('is-closing')) {
+        // Let the sheet slide away / the popup fade out before hiding it.
         list.classList.add('is-closing');
         wrap.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
         document.documentElement.classList.remove('dd-sheet-open');
         if (refocus) btn.focus({preventScroll: true});
-        closing = setTimeout(() => finish(false), 200);
+        closing = setTimeout(() => finish(false), list.classList.contains('is-sheet') ? 200 : 170);
         return;
       }
       finish(refocus);
@@ -239,6 +236,8 @@
       if (list.hidden) return;
       list.classList.remove('is-closing');
       list.hidden = true;
+      backdrop.hidden = true;
+      document.querySelectorAll('.dd-raise').forEach(el => el.classList.remove('dd-raise'));
       list.style.transform = '';
       list.style.transition = '';
       wrap.classList.remove('is-open');
@@ -279,7 +278,8 @@
     const choose = i => {
       select.value = opts[i].dataset.value;
       select.dispatchEvent(new Event('change', {bubbles: true}));
-      close();
+      // A brief beat so the tick on the chosen row registers before the popup closes.
+      if (reducedMotion) close(); else setTimeout(() => close(), 140);
     };
     btn.addEventListener('click', ev => (list.hidden || list.classList.contains('is-closing') ? open(ev.detail === 0) : close()));
     btn.addEventListener('keydown', ev => {
@@ -296,17 +296,17 @@
       else if (ev.key === 'Tab') close(false);
       else if (ev.key.length === 1) {
         const k = ev.key.toLowerCase();
-        const n = opts.findIndex((li, j) => j > active && li.textContent.trim().toLowerCase().startsWith(k));
-        const m = n >= 0 ? n : opts.findIndex(li => li.textContent.trim().toLowerCase().startsWith(k));
+        const n = opts.findIndex((li, j) => j > active && title(li).startsWith(k));
+        const m = n >= 0 ? n : opts.findIndex(li => title(li).startsWith(k));
         if (m >= 0) setActive(m);
       }
     });
     list.addEventListener('click', ev => {
       const li = ev.target.closest('.dd-opt');
       if (li) choose(opts.indexOf(li));
-      else if (ev.target.closest('.dd-x') || (ev.target === list && list.classList.contains('is-sheet'))) close();
+      else if (ev.target.closest('.dd-x')) close();
     });
-    list.addEventListener('mousemove', ev => { const li = ev.target.closest('.dd-opt'); if (li) { list.classList.add('is-kbd'); setActive(opts.indexOf(li)); } });
+    list.addEventListener('mousemove', ev => { const li = ev.target.closest('.dd-opt'); if (li && opts.indexOf(li) !== active) { list.classList.add('is-kbd'); setActive(opts.indexOf(li)); } });
     document.addEventListener('pointerdown', ev => { if (!list.hidden && !wrap.contains(ev.target)) close(false); });
     select.addEventListener('change', sync);
     sync();
@@ -325,7 +325,28 @@
 
     const select = form.querySelector('select[name="service"]');
     if (select) enhanceSelect(select);
-    const service = () => select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '');
+    // A blank dropdown never blocks a lead: it's sent as "not sure" and we ask on the call.
+    const NOT_SURE = 'Not sure / something else';
+    const service = () => (select ? select.value : (form.querySelector('input[name="service"]:checked')?.value || '')) || NOT_SURE;
+    const msg = form.elements.namedItem('message');
+    const msgHint = msg?.placeholder || '';
+    const urgent = $('[data-urgent]', form);
+    const onService = () => {
+      const o = select?.selectedOptions[0];
+      if (msg) msg.placeholder = (o && o.value && o.dataset.msg) || msgHint;
+      if (urgent) urgent.hidden = !/emergency/i.test(select?.value || '');
+    };
+    let quiet = false;
+    select?.addEventListener('change', () => {
+      onService();
+      if (select.value && !quiet) track('service_selected', {service: select.value, form_location: location.pathname});
+    });
+    // Funnel signal: how many visitors start the form vs. send it.
+    let started = false;
+    const start = () => { if (!started) { started = true; track('form_start', {form_location: location.pathname}); } };
+    form.addEventListener('focusin', start);
+    form.addEventListener('change', start);
+    onService();
     const serviceErr = $('[data-error-for="service"]', form);
 
     const go = (n, focus = true) => {
@@ -343,8 +364,10 @@
     form.setService = value => {
       if (select) {
         select.value = [...select.options].some(o => o.value === value) ? value : '';
-        select.dispatchEvent(new Event('change', {bubbles: true}));
-        fieldError(select, '');
+        // Programmatic preselect: update the form without counting it as the visitor's choice.
+        quiet = true;
+        select.dispatchEvent(new Event('change'));
+        quiet = false;
         return;
       }
       const r = $$('input[name="service"]', form).find(x => x.value === value);
@@ -385,7 +408,6 @@
     });
     phone?.addEventListener('blur', () => { if (phone.value && !phoneOk(phone.value)) fieldError(phone, 'Please enter a 10-digit phone number.'); });
     name?.addEventListener('input', () => { if (name.value.trim()) fieldError(name, ''); });
-    select?.addEventListener('change', () => { if (select.value) fieldError(select, ''); });
     email?.addEventListener('blur', () => fieldError(email, emailOk(email.value.trim()) ? '' : 'That email doesn’t look right — or leave it blank.'));
 
     let sending = false;
@@ -394,7 +416,7 @@
       if (sending) return;
       status.textContent = '';
       // validate
-      if (!select && !service()) {
+      if (!select && !form.querySelector('input[name="service"]:checked')) {
         if (serviceErr) serviceErr.hidden = false;
         if (steps.length) go(1);
         else form.querySelector('input[name="service"]')?.focus();
@@ -403,7 +425,6 @@
       let bad = null;
       if (!name.value.trim()) { fieldError(name, 'Please enter your name.'); bad ||= name; }
       if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
-      if (select && !select.value) { fieldError(select, 'Please choose a service — or pick “Not sure”.'); bad ||= select; }
       if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
       if (bad) { (bad.eliteFocus || bad.focus).call(bad); return; }
 

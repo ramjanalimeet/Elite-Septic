@@ -904,3 +904,106 @@ html.dd-sheet-open{overflow:hidden}
 @media(max-width:767px){.hero::before{background-image:var(--hero-img-m,var(--hero-img,none))}}
 .toc__title{color:#237049}
 .hero__rating .avatars img{object-fit:contain}
+/* ---------- service dropdown v3: plain-English choices, grouped, never blocking ---------- */
+.dd-label{display:flex;flex-direction:column;gap:2px}
+.dd-t{font-weight:600;line-height:1.25}
+.dd-h{font-size:.8rem;line-height:1.3;color:var(--muted);font-weight:400}
+.dd-opt.is-urgent .dd-h{color:#9a4a3c}
+.dd-opt[aria-selected="true"] .dd-t{font-weight:700}
+.dd-group{padding:12px 10px 4px;font:700 .7rem var(--head);letter-spacing:.09em;text-transform:uppercase;color:#66776f}
+.dd-head+.dd-group{padding-top:4px}
+.dd-list.is-float .dd-head{display:none}
+.dd-list.is-float .dd-group:first-child,.dd-list.is-float .dd-head+.dd-group{padding-top:6px}
+.dd-list.is-dense .dd-h{font-size:.76rem}
+.dd-list.is-dense .dd-group{padding:8px 10px 2px}
+/* Phones: "Not sure" stays in view at the bottom of the sheet, so nobody gets stuck */
+.dd-list.is-sheet .dd-opt{min-height:54px;padding:7px 10px}
+.dd-list.is-sheet .dd-opt.is-unsure{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:1;margin:8px -12px 0;padding:10px 22px calc(12px + env(safe-area-inset-bottom));border-radius:0;background:#fff;box-shadow:0 -10px 16px -12px rgba(15,43,41,.35);border-top:1px solid var(--line)}
+.dd-list.is-sheet .dd-opt.is-unsure::before{display:none}
+.dd-list.is-sheet .dd-opt.is-unsure[aria-selected="true"]{background:#e6f3eb}
+/* Emergency picked: offer the phone line right away */
+.qf-urgent{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--danger-soft);color:#7a2617;font-size:.88rem;line-height:1.4}
+.qf-urgent[hidden]{display:none}
+.qf-urgent .i{width:18px;height:18px;flex:none;margin-top:1px;color:var(--danger)}
+.qf-urgent a{color:#7a2617;font-weight:800;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.dd-list.is-float .dd-opt.is-unsure{position:sticky;bottom:-6px;z-index:1;margin:6px -6px -6px;padding:10px 16px;border-radius:0 0 14px 14px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 16px -12px rgba(15,43,41,.3)}
+.dd-list.is-float .dd-opt.is-unsure::before{display:none}
+@media(hover:hover){.dd-list.is-float .dd-opt.is-unsure:hover{background:#f3f7f6}}
+.dd-list.is-float .dd-opt.is-unsure[aria-selected="true"]{background:#e6f3eb}
+/* ---------- service dropdown v4: popup on larger screens, real fading backdrop ---------- */
+.dd-backdrop{position:fixed;inset:0;z-index:199;background:rgba(6,20,19,.55);opacity:0;transition:opacity .22s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.dd-backdrop[hidden]{display:none}
+.dd.is-open .dd-backdrop{opacity:1}
+/* the backdrop element replaces the old shadow backdrop */
+.dd-list.is-sheet{box-shadow:0 -12px 40px -12px rgba(6,20,19,.35);animation:dd-sheet-up .34s cubic-bezier(.22,1,.36,1)}
+.dd-list.is-sheet.is-closing{animation:dd-sheet-down .2s cubic-bezier(.4,0,1,1) forwards}
+.dd-list.is-pop{position:fixed;left:50%;top:50%;right:auto;bottom:auto;z-index:200;width:min(480px,calc(100vw - 48px));max-height:min(660px,calc(100vh - 64px));max-height:min(660px,calc(100dvh - 64px));
+  margin:0;padding:0 10px 10px;border:0;border-radius:20px;transform:translate(-50%,-50%);transform-origin:50% 40%;
+  box-shadow:0 32px 80px -20px rgba(6,20,19,.55),0 2px 8px rgba(6,20,19,.08);animation:dd-pop-in .28s cubic-bezier(.22,1,.36,1)}
+.dd-list.is-pop.is-closing{animation:dd-pop-out .17s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+@keyframes dd-pop-in{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}}
+@keyframes dd-pop-out{to{opacity:0;transform:translate(-50%,-49%) scale(.97)}}
+.dd-list.is-pop .dd-head{position:sticky;top:0;z-index:2;display:flex;margin:0 -10px 2px;padding:18px 16px 12px 22px;background:#fff;border-bottom:1px solid var(--line);
+  font:700 1.08rem var(--head);letter-spacing:0;text-transform:none;color:var(--ink)}
+.dd-list.is-pop .dd-x{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft-2);color:var(--ink);cursor:pointer;transition:background .15s ease,transform .15s ease}
+.dd-list.is-pop .dd-x:hover{background:#dfe9e6;transform:rotate(90deg)}
+.dd-list.is-pop .dd-x .i{width:18px;height:18px}
+.dd-list.is-pop .dd-head+.dd-group{padding-top:12px}
+.dd-list.is-pop .dd-opt{min-height:56px;padding:9px 12px;border-radius:12px;transition:background .15s ease,transform .15s ease}
+.dd-list.is-pop .dd-opt:active{transform:scale(.99)}
+.dd-list.is-pop .dd-opt>.dd-ic{width:38px;height:38px;border-radius:11px}
+.dd-list.is-pop .dd-opt.is-unsure{position:sticky;bottom:-10px;z-index:1;margin:8px -10px -10px;padding:12px 22px 14px;border-radius:0 0 20px 20px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 16px -12px rgba(15,43,41,.3)}
+.dd-list.is-pop .dd-opt.is-unsure::before{display:none}
+@media(hover:hover){.dd-list.is-pop .dd-opt.is-unsure:hover{background:#f3f7f6}}
+.dd-list.is-pop .dd-opt.is-unsure[aria-selected="true"]{background:#e6f3eb}
+.dd-opt .dd-tick{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.dd-opt[aria-selected="true"] .dd-tick{animation:dd-tick .26s cubic-bezier(.34,1.56,.64,1)}
+@keyframes dd-tick{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dd-backdrop{transition:none}.dd-list.is-pop,.dd-list.is-pop.is-closing{animation:none}.dd-opt[aria-selected="true"] .dd-tick{animation:none}}
+.dd-raise{z-index:300!important}
+/* ---------- service dropdown v5: clean single-line service list, all devices ---------- */
+.dd-t{font-weight:500;font-size:.98rem;line-height:1.3;letter-spacing:-.005em}
+.dd-opt[aria-selected="true"] .dd-t{font-weight:700}
+.dd-opt.is-urgent .dd-t{font-weight:600}
+.dd-opt.is-urgent{position:relative;margin-bottom:9px}
+.dd-opt.is-urgent::after{content:"";position:absolute;left:10px;right:10px;bottom:-5px;border-top:1px solid var(--line)}
+.dd-list.is-pop{width:min(420px,calc(100vw - 48px))}
+.dd-list.is-pop .dd-head{padding:16px 14px 12px 20px;font-size:1.02rem}
+.dd-list.is-pop .dd-head+.dd-opt{margin-top:8px}
+.dd-list.is-pop .dd-opt{min-height:50px;padding:7px 12px;gap:13px}
+.dd-list.is-pop .dd-opt>.dd-ic{width:34px;height:34px;border-radius:10px}
+.dd-list.is-pop .dd-opt.is-unsure{padding:10px 22px 12px}
+.dd-list.is-sheet .dd-head+.dd-opt{margin-top:4px}
+.dd-list.is-sheet .dd-opt{min-height:54px;gap:14px}
+.dd-list.is-sheet .dd-t{font-size:1.02rem}
+.dd-opt .dd-tick{margin-left:auto}
+.dd-opt.is-unsure .dd-t{color:var(--muted)}
+.dd-opt.is-unsure[aria-selected="true"] .dd-t{color:var(--ink)}
+/* small phones: keep every service name on one line */
+@media(max-width:380px){
+  .dd-list.is-sheet{padding-left:8px;padding-right:8px}
+  .dd-list.is-sheet .dd-opt{gap:10px;padding:7px 8px;min-height:50px}
+  .dd-list.is-sheet .dd-opt>.dd-ic{width:34px;height:34px;border-radius:10px}
+  .dd-list.is-sheet .dd-t{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dd-list.is-sheet .dd-tick{width:18px;height:18px}
+  .dd-list.is-sheet .dd-opt.is-unsure{margin:8px -8px 0;padding-left:16px;padding-right:16px}
+}
+/* ---------- service popup on phones (same centred popup as desktop) ---------- */
+@media(max-width:599px){
+  .dd-list.is-pop{width:calc(100vw - 32px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:20px;padding:0 8px 8px}
+  .dd-list.is-pop .dd-head{margin:0 -8px 2px;padding:14px 12px 12px 18px}
+  .dd-list.is-pop .dd-opt{min-height:50px;padding:7px 10px;gap:12px}
+  .dd-list.is-pop .dd-t{font-size:1rem}
+  .dd-list.is-pop .dd-opt.is-unsure{bottom:-8px;margin:8px -8px -8px;padding:10px 18px 12px;border-radius:0 0 20px 20px}
+}
+@media(max-width:380px){
+  .dd-list.is-pop{width:calc(100vw - 24px);max-height:calc(100dvh - 28px)}
+  .dd-list.is-pop .dd-opt{gap:10px;padding:6px 8px;min-height:46px}
+  .dd-list.is-pop .dd-opt>.dd-ic{width:32px;height:32px;border-radius:9px}
+  .dd-list.is-pop .dd-t{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dd-list.is-pop .dd-tick{width:18px;height:18px}
+}
+@media(max-width:380px){
+  .dd-list.is-pop .dd-opt:not([aria-selected="true"]) .dd-tick{display:none}
+  .dd-list.is-pop .dd-opt.is-urgent .dd-t{font-size:.88rem;letter-spacing:-.01em}
+}

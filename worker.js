@@ -31,8 +31,9 @@ async function formBody(req) {
 }
 const page=(title,message,status)=>new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} | Elite Septic Service</title><link rel="stylesheet" href="/assets/site.css"></head><body><main class="section"><div class="wrap wrap--narrow prose"><h1>${title}</h1><p>${message}</p><p><a class="btn btn--primary" href="tel:+19362083153">Call (936) 208-3153</a> <a class="btn btn--outline" href="/contact/">Back to the form</a></p></div></main></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 function leadData(d) {
- const name=clean(d.name,120),phone=clean(d.phone,50),email=clean(d.email,200),service=clean(d.service,150),message=clean(d.message,4000);
- if(!name||!phone||!service)throw new Error('Name, phone, and service are required.');
+ const name=clean(d.name,120),phone=clean(d.phone,50),email=clean(d.email,200),service=clean(d.service,150)||'Not sure / something else',message=clean(d.message,4000);
+ // Never lose a lead over the service dropdown: a blank choice means "not sure".
+ if(!name||!phone)throw new Error('Name and phone are required.');
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
  return [name,phone,email,service,message];
 }
@@ -75,7 +76,7 @@ export default {
    scheduleLeadEmail(env,ctx,row.id);
    return Response.redirect(url.origin+'/thank-you/',303);
   } catch(e) {
-   if(['Name, phone, and service are required.','Enter a valid email address.','Request too large'].includes(e.message))return page('Please check the form',e.message,400);
+   if(['Name and phone are required.','Enter a valid email address.','Request too large'].includes(e.message))return page('Please check the form',e.message,400);
    console.error('Lead form fallback failed');return page('We couldn’t send your request','Please try again, or call us.',500);
   }
  }
@@ -114,7 +115,7 @@ export default {
  return json({error:'Not found.'},404);
  } catch(e) {
  if(e instanceof SyntaxError)return json({error:'Invalid request.'},400);
- if(['Name, phone, and service are required.','Enter a valid email address.','Request too large'].includes(e.message))return json({error:e.message},400);
+ if(['Name and phone are required.','Enter a valid email address.','Request too large'].includes(e.message))return json({error:e.message},400);
  console.error('Lead API request failed');return json({error:'Unable to complete the request. Please try again.'},500);
  }
  }

@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261211'
+ASSET_VERSION = '20261215'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -206,19 +206,36 @@ def footer(final: bool = True) -> str:
 _uid = [0]
 
 
+# Service dropdown: the plain service names, emergency first. Each choice also sets a
+# matching prompt for the message box.
+SERVICE_CHOICES = [
+    ('emergency', 'Emergency — I need help now', 'What’s happening right now, and your address'),
+    ('maintenance', 'Septic System Maintenance', 'When was the system last serviced? Your town or address'),
+    ('repair', 'Septic Tank Repair', 'What are you noticing, and since when? Your town or address'),
+    ('inspection', 'Septic Tank Inspection', 'Property address, and a closing date if you have one'),
+    ('installation', 'Septic Tank Installation', 'Where is the property, and is it a new build?'),
+    ('replacement', 'Septic System Replacement', 'Roughly how old is the system, what’s going wrong, and your town'),
+    ('drain', 'Drain Cleaning', 'Which drains, and since when? Your town or address'),
+    ('sewer', 'Sewer Line Repair', 'What are you seeing, and your town or address'),
+    ('camera', 'Sewer Camera Inspection', 'What problem are you seeing, and your address'),
+]
+NOT_SURE_CHOICE = ('Not sure — please advise', 'Describe what’s happening and we’ll figure out the rest')
+MESSAGE_PLACEHOLDER = 'Your town or address, what’s happening, and the best time to call'
+
+
 def _service_options(selected: str = '') -> str:
-    opts = ['<option value="" disabled{}>Choose a service…</option>'.format('' if selected else ' selected')]
-    order = ['emergency'] + [k for k in CHIP_ORDER if k != 'emergency']
-    for key in order:
-        name = SERVICE_BY_KEY[key]
-        label = 'Emergency — I need help now' if key == 'emergency' else name
-        opts.append(f'<option value="{e(name)}"{" selected" if name == selected else ""}>{e(label)}</option>')
-    opts.append(f'<option value="{NOT_SURE}"{" selected" if selected == NOT_SURE else ""}>Not sure — please advise</option>')
+    def opt(value, label, msg):
+        sel = ' selected' if value == selected else ''
+        return f'<option value="{e(value)}" data-msg="{e(msg)}"{sel}>{e(label)}</option>'
+    opts = ['<option value=""{}>Choose a service…</option>'.format('' if selected else ' selected')]
+    opts += [opt(SERVICE_BY_KEY[k], label, msg) for k, label, msg in SERVICE_CHOICES]
+    opts.append(opt(NOT_SURE, *NOT_SURE_CHOICE))
     return ''.join(opts)
 
 
 def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
-    """Single-page lead form: every field visible, one button. Only name, phone and service are required."""
+    """Single-page lead form. The easy question (what's wrong) comes first; only name and
+    phone are required, so the dropdown can never stop someone from sending a request."""
     _uid[0] += 1
     u = f'q{_uid[0]}'
     title = title or 'Get a free estimate'
@@ -230,16 +247,17 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     <p class="qf-sub">{e(sub)}</p>
   </div>
   <div class="qf-grid">
+    <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
+      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
+      <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
     <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("user")}<input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Your name" maxlength="120"></div></div>
     <div class="field"><label for="{u}-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("phone")}<input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div></div>
-    <div class="field field--full"><label for="{u}-service">Service needed <span class="req" aria-hidden="true">*</span></label>
-      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service" required>{_service_options(service)}</select></div></div>
     <div class="field field--full"><label for="{u}-email">Email <span class="opt">(optional)</span></label>
       <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div></div>
     <div class="field field--full"><label for="{u}-msg">Message <span class="opt">(optional)</span></label>
-      <textarea id="{u}-msg" name="message" rows="{rows}" maxlength="4000" placeholder="Your town or address, what’s happening, and the best time to call"></textarea></div>
+      <textarea id="{u}-msg" name="message" rows="{rows}" maxlength="4000" placeholder="{MESSAGE_PLACEHOLDER}"></textarea></div>
   </div>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Send My Request</span>{icon("arrow-right")}</button>
