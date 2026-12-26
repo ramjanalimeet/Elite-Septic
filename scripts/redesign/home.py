@@ -3,7 +3,7 @@
 Facts are kept to what the business already states elsewhere on the site: 10+ years,
 Lufkin/Jasper + Angelina, Polk, Rusk, Houston, Trinity and Sabine counties, licensed
 and insured (TCEQ), flat-rate written pricing, free estimates, same-week scheduling,
-24/7 emergencies, 4.8 on Google from 25 reviews.
+24/7 emergencies, 5.0 on Google from 25 reviews.
 """
 import glob
 import json
@@ -146,8 +146,8 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <li>{icon("check")}<span>Lufkin, Jasper &amp; 6 counties</span></li>
       </ul>
       <div class="btn-row">{quote_button(cls="btn--primary")}<a class="btn btn--ghost-light" href="{TEL}">{icon("phone")}<span class="lbl-full">{PHONE}</span><span class="lbl-short">Call now</span></a></div>
-      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>
-        <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
+      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>
+        <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <div class="hero__form">{quote_form('', 'hero', 'Get a Free Estimate', 'Takes under a minute. We usually call back the same day.')}</div>
   </div>
@@ -226,7 +226,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
 </div></section>'''
 
     revs = f'''<section class="section section--reviews section--center"><div class="wrap">
-  {section_head("Reviews", "Rated 4.8 by East Texas homeowners", "25 verified Google reviews. Most say the same three things: we showed up on time, the price was straight, and the job was done right.")}
+  {section_head("Reviews", "Rated 5.0 by East Texas homeowners", "25 verified Google reviews. Most say the same three things: we showed up on time, the price was straight, and the job was done right.")}
   {reviews_html}
   <p class="center"><a class="text-link" href="https://www.google.com/search?q=Elite+Septic+Service+Lufkin+TX+reviews" target="_blank" rel="noopener">Read all reviews on Google {icon("arrow-right")}</a></p>
 </div></section>'''

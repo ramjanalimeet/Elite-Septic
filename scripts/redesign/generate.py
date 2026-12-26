@@ -292,7 +292,7 @@ def reviews(w: Tag) -> str:
         cards.append(f'<figure class="review"><div class="review__stars" role="img" aria-label="5 out of 5 stars">{stars}</div>'
                      f'<blockquote>“{e(body)}”</blockquote><figcaption><span class="review__avatar" aria-hidden="true">{e(initials)}</span>'
                      f'<span><strong>{e(name)}</strong><small>Google review</small></span></figcaption></figure>')
-    summary = ('<div class="reviews-summary"><div class="reviews-summary__score">4.8</div><div><div class="review__stars">'
+    summary = ('<div class="reviews-summary"><div class="reviews-summary__score">5.0</div><div><div class="review__stars">'
                + icon('star') * 5 + '</div><p><strong>Excellent</strong> · based on 25 Google reviews</p></div></div>')
     return f'{summary}<div class="reviews" data-reviews>{"".join(cards)}</div>'
 
@@ -803,8 +803,8 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     has_rating = 'serving East Texas' in text(sec) and '★' in text(sec)
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     sub_line = '10+ years serving East Texas' if has_rating else '25 reviews · Licensed &amp; insured'
-    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>'
-              f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>{sub_line}</small></span></div>')
+    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>'
+              f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>{sub_line}</small></span></div>')
     form = ''
     if form_col or ctx.get('force_form'):
         title = 'Get a free estimate'
@@ -864,7 +864,7 @@ GALLERY = [
 
 
 def home_stats() -> str:
-    items = [('10+', 'Years serving East Texas'), ('4.8★', 'Rating on Google'), ('8', 'Cities &amp; counties covered'), ('24/7', 'Emergency response')]
+    items = [('10+', 'Years serving East Texas'), ('5.0★', 'Rating on Google'), ('8', 'Cities &amp; counties covered'), ('24/7', 'Emergency response')]
     li = ''.join(f'<li><strong>{n}</strong><span>{t}</span></li>' for n, t in items)
     return f'''<section class="stats-band" aria-label="Elite Septic by the numbers"><div class="wrap">
   <ul class="stats-band__list">{li}</ul>
@@ -1272,7 +1272,7 @@ def build_contact(soup, path) -> str:
       <div class="contact-mini">
         <p>{icon("clock")}<span><strong>Emergencies 24/7</strong> · Office Mon–Sat, 8am–6pm</span></p>
         <p>{icon("mail")}<a href="mailto:elitesepticser@gmail.com">elitesepticser@gmail.com</a></p>
-        <p>{icon("star")}<span><strong>4.8 on Google</strong> · Licensed &amp; insured</span></p>
+        <p>{icon("star")}<span><strong>5.0 on Google</strong> · Licensed &amp; insured</span></p>
       </div>
     </aside>
   </div>
