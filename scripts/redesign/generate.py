@@ -293,7 +293,7 @@ def reviews(w: Tag) -> str:
                      f'<blockquote>“{e(body)}”</blockquote><figcaption><span class="review__avatar" aria-hidden="true">{e(initials)}</span>'
                      f'<span><strong>{e(name)}</strong><small>Google review</small></span></figcaption></figure>')
     summary = ('<div class="reviews-summary"><div class="reviews-summary__score">5.0</div><div><div class="review__stars">'
-               + icon('star') * 5 + '</div><p><strong>Excellent</strong> · based on 25 Google reviews</p></div></div>')
+               + icon('star') * 5 + '</div><p><strong>Excellent</strong> · based on 29 Google reviews</p></div></div>')
     return f'{summary}<div class="reviews" data-reviews>{"".join(cards)}</div>'
 
 
@@ -802,7 +802,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     ctx['h1_text'] = h1
     has_rating = 'serving East Texas' in text(sec) and '★' in text(sec)
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
-    sub_line = '10+ years serving East Texas' if has_rating else '25 reviews · Licensed &amp; insured'
+    sub_line = '10+ years serving East Texas' if has_rating else '29 reviews · Licensed &amp; insured'
     rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>'
               f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>{sub_line}</small></span></div>')
     form = ''

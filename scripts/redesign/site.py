@@ -284,7 +284,7 @@ def quote_dialog() -> str:
       <ul class="ticks ticks--light">
         <li>{icon("check")}Call-back usually the same day</li>
         <li>{icon("check")}Licensed &amp; insured, TCEQ licensed</li>
-        <li>{icon("check")}5.0★ from 25 Google reviews</li>
+        <li>{icon("check")}5.0★ from 29 Google reviews</li>
       </ul>
       <a class="quote-dialog__call" href="{TEL}">{icon("phone")}<span><small>Emergency? Call 24/7</small>{PHONE}</span></a>
     </div>
@@ -295,7 +295,7 @@ def quote_dialog() -> str:
 
 def trust_strip() -> str:
     items = [
-        ('star', '5.0 on Google', '25 verified reviews'),
+        ('star', '5.0 on Google', '29 verified reviews'),
         ('shield', 'Licensed &amp; insured', 'TCEQ-licensed installer'),
         ('tag', 'Flat-rate pricing', 'Agreed in writing first'),
         ('clock', '24/7 emergencies', 'A real person answers'),
