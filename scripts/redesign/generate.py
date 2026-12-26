@@ -803,7 +803,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     has_rating = 'serving East Texas' in text(sec) and '★' in text(sec)
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     sub_line = '10+ years serving East Texas' if has_rating else '25 reviews · Licensed &amp; insured'
-    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>'
+    rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>'
               f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>{sub_line}</small></span></div>')
     form = ''
     if form_col or ctx.get('force_form'):

@@ -146,7 +146,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <li>{icon("check")}<span>Lufkin, Jasper &amp; 6 counties</span></li>
       </ul>
       <div class="btn-row">{quote_button(cls="btn--primary")}<a class="btn btn--ghost-light" href="{TEL}">{icon("phone")}<span class="lbl-full">{PHONE}</span><span class="lbl-short">Call now</span></a></div>
-      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-team-avatars.webp" alt="" width="106" height="32"></span>
+      <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>4.8 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <div class="hero__form">{quote_form('', 'hero', 'Get a Free Estimate', 'Takes under a minute. We usually call back the same day.')}</div>
