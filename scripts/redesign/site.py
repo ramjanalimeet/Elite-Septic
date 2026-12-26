@@ -176,7 +176,7 @@ def footer(final: bool = True) -> str:
       <div class="footer-brand">
         <a class="brand brand--light" href="/" aria-label="Elite Septic Service home"><img src="{LOGO_LIGHT}" alt="Elite Septic" width="1113" height="371" loading="lazy"></a>
         <p>Locally owned septic installation, repair, inspection and maintenance for Lufkin, Jasper and six East Texas counties.</p>
-        <p class="footer-badges"><span>{icon("shield")}Licensed &amp; insured</span><span>{icon("star")}4.8 on Google</span></p>
+        <p class="footer-badges"><span>{icon("shield")}Licensed &amp; insured</span><span>{icon("star")}5.0 on Google</span></p>
         <nav class="footer-socials" aria-label="Follow Elite Septic Service">
           <a class="footer-social" href="{FACEBOOK}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Facebook" title="Facebook">{icon("facebook")}</a>
           <a class="footer-social" href="{INSTAGRAM}" rel="noopener" target="_blank" aria-label="Elite Septic Service on Instagram" title="Instagram">{icon("instagram")}</a>
@@ -284,7 +284,7 @@ def quote_dialog() -> str:
       <ul class="ticks ticks--light">
         <li>{icon("check")}Call-back usually the same day</li>
         <li>{icon("check")}Licensed &amp; insured, TCEQ licensed</li>
-        <li>{icon("check")}4.8★ from 25 Google reviews</li>
+        <li>{icon("check")}5.0★ from 25 Google reviews</li>
       </ul>
       <a class="quote-dialog__call" href="{TEL}">{icon("phone")}<span><small>Emergency? Call 24/7</small>{PHONE}</span></a>
     </div>
@@ -295,7 +295,7 @@ def quote_dialog() -> str:
 
 def trust_strip() -> str:
     items = [
-        ('star', '4.8 on Google', '25 verified reviews'),
+        ('star', '5.0 on Google', '25 verified reviews'),
         ('shield', 'Licensed &amp; insured', 'TCEQ-licensed installer'),
         ('tag', 'Flat-rate pricing', 'Agreed in writing first'),
         ('clock', '24/7 emergencies', 'A real person answers'),
