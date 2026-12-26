@@ -3,7 +3,7 @@
 Facts are kept to what the business already states elsewhere on the site: 10+ years,
 Lufkin/Jasper + Angelina, Polk, Rusk, Houston, Trinity and Sabine counties, licensed
 and insured (TCEQ), flat-rate written pricing, free estimates, same-week scheduling,
-24/7 emergencies, 5.0 on Google from 25 reviews.
+24/7 emergencies, 5.0 on Google from 29 reviews.
 """
 import glob
 import json
@@ -226,7 +226,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
 </div></section>'''
 
     revs = f'''<section class="section section--reviews section--center"><div class="wrap">
-  {section_head("Reviews", "Rated 5.0 by East Texas homeowners", "25 verified Google reviews. Most say the same three things: we showed up on time, the price was straight, and the job was done right.")}
+  {section_head("Reviews", "Rated 5.0 by East Texas homeowners", "29 verified Google reviews. Most say the same three things: we showed up on time, the price was straight, and the job was done right.")}
   {reviews_html}
   <p class="center"><a class="text-link" href="https://www.google.com/search?q=Elite+Septic+Service+Lufkin+TX+reviews" target="_blank" rel="noopener">Read all reviews on Google {icon("arrow-right")}</a></p>
 </div></section>'''
