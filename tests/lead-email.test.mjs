@@ -6,7 +6,7 @@ import { leadEmail, customerReply, saveLead, sendPendingLeadEmails } from '../li
 
 const migrations = await Promise.all(['0001_leads.sql','0002_lead_notifications.sql'].map(name=>readFile(new URL(`../migrations/${name}`,import.meta.url),'utf8')));
 const source=await readFile(new URL('../worker.js',import.meta.url),'utf8');
-const {default:worker}=await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href)).replace("'./lib/resend-inbox.mjs'",JSON.stringify(new URL('../lib/resend-inbox.mjs',import.meta.url).href))).toString('base64')}`);
+const {default:worker}=await import(`data:text/javascript;base64,${Buffer.from(source.replace("'./lib/spam-filter.mjs'",JSON.stringify(new URL('../lib/spam-filter.mjs',import.meta.url).href)).replace("'./lib/lead-email.mjs'",JSON.stringify(new URL('../lib/lead-email.mjs',import.meta.url).href)).replace("'./lib/resend-inbox.mjs'",JSON.stringify(new URL('../lib/resend-inbox.mjs',import.meta.url).href))).toString('base64')}`);
 const values=['Taylor Example','(936) 555-0123','customer@example.test','Septic Tank Inspection','Please call after 3 pm.'];
 function environment() {
  const db=new DatabaseSync(':memory:');migrations.forEach(sql=>db.exec(sql));
@@ -90,6 +90,17 @@ test('public form remains successful when mail delivery fails; honeypot creates 
  assert.equal(env.db.prepare('SELECT sent_at FROM lead_notifications').get().sent_at,null);
  assert.equal((await submit({...body,website:'bot.example'})).status,200);
  assert.equal(env.db.prepare('SELECT COUNT(*) AS count FROM leads').get().count,1);
+});
+
+test('a filtered pitch is kept as spam with its reason, sends nothing, and emails once restored',async()=>{
+ const env=environment();const pending=[];
+ const res=await worker.fetch(new Request('https://elitesepticservice.net/api/submissions',{method:'POST',headers:{Origin:'https://elitesepticservice.net','Content-Type':'application/json'},body:JSON.stringify({name:'Alex Example',phone:'(936) 555-0100',message:'We can build you a new website and improve your SEO.'})}),env,{waitUntil:p=>pending.push(p)});
+ await Promise.all(pending);
+ assert.equal(res.status,201);assert.deepEqual(await res.json(),{ok:true});
+ const row=env.db.prepare('SELECT status,note FROM leads').get();
+ assert.equal(row.status,'spam');assert.match(row.note,/^Auto-filtered: .*website pitch/);
+ await sendPendingLeadEmails(env);assert.equal(env.sent.length,0);
+ env.db.exec("UPDATE leads SET status='new'");await sendPendingLeadEmails(env);assert.equal(env.sent.length,1);
 });
 
 test('compact email embeds the business logo as an inline opaque PNG',()=>{

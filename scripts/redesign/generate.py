@@ -431,6 +431,7 @@ def funfacts(ws: list[Tag]) -> str:
         wrap = w.select_one('.number-percentage-wraper')
         suffix = text(wrap).split(' ', 1)[1] if wrap and ' ' in text(wrap) else ''
         val = (num.get('data-value') if num else '') + suffix.replace(' ', '')
+        val = val.replace('4.8', '5.0')  # the source export predates the current Google rating
         out.append(f'<div class="stat"><p class="stat__num">{e(val)}</p><p class="stat__label">{e(text(w.select_one(".funfact-title")))}</p></div>')
     return f'<div class="stats">{"".join(out)}</div>'
 
@@ -1291,7 +1292,7 @@ def build_home(soup, path) -> str:
     rev = next((w for w in soup.find_all(attrs={'data-widget_type': True}) if w.select_one('.ti-review-item')), None)
     bg = hero_image(str(soup))
     main = build_home_main(bg, reviews(rev) if rev else '', quote_button, home_stats, home_gallery)
-    return page_shell(soup, path, main, bg, final=False, head_html=head_extra(soup, drop_faq=True, extra=faq_schema()))
+    return page_shell(soup, path, main, bg, head_html=head_extra(soup, drop_faq=True, extra=faq_schema()))
 
 
 def build_404() -> str:

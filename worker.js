@@ -1,5 +1,6 @@
 import { handleResendInbox } from './lib/resend-inbox.mjs';
 import { saveLead, scheduleLeadEmail, sendPendingLeadEmails } from './lib/lead-email.mjs';
+import { spamCheck } from './lib/spam-filter.mjs';
 const enc = new TextEncoder();
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
  status, headers: {'Content-Type':'application/json', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', ...headers}
@@ -37,6 +38,38 @@ function leadData(d) {
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid email address.');
  return [name,phone,email,service,message];
 }
+const VISIT_TIMES = ['As soon as possible','This week','Next week','Just need a price'];
+// Saves a public submission. Returns the lead id, or null when it was filed as spam.
+async function receiveLead(env,ctx,d) {
+ const values=leadData(d);
+ const [,phone,email]=values;
+ let previousSpam=false;
+ try {
+  const seen=await env.DB.prepare("SELECT COUNT(*) AS count FROM leads WHERE status='spam' AND (phone=? OR (email!='' AND lower(email)=lower(?)))").bind(phone,email).first();
+  previousSpam=seen.count>0;
+ } catch { /* the filter must never block a lead */ }
+ const check=spamCheck(d,{previousSpam});
+ // The visit time goes on top of the message, so it shows in the email and the dashboard.
+ if(VISIT_TIMES.includes(d.when))values[4]=`Preferred visit: ${d.when}${values[4]?`\n\n${values[4]}`:''}`;
+ const row=await saveLead(env,values,check.spam?`Auto-filtered: ${check.reasons.join(', ')}`:'');
+ if(check.spam)return null;
+ scheduleLeadEmail(env,ctx,row.id);
+ return row.id;
+}
+// Safari only plays video from servers that answer byte-range requests.
+async function serveVideo(req,env) {
+ const res=await env.ASSETS.fetch(req);
+ const range=req.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/);
+ const headers=new Headers(res.headers);headers.set('Accept-Ranges','bytes');
+ if(res.status!==200||!range||(!range[1]&&!range[2])||req.method!=='GET')return new Response(res.body,{status:res.status,headers});
+ const data=await res.arrayBuffer(),size=data.byteLength;
+ const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+ const end=range[1]&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+ headers.delete('Content-Length');
+ if(start>end||start>=size){headers.set('Content-Range',`bytes */${size}`);return new Response(null,{status:416,headers});}
+ headers.set('Content-Range',`bytes ${start}-${end}/${size}`);
+ return new Response(data.slice(start,end+1),{status:206,headers});
+}
 export default {
  async scheduled(event,env,ctx) {
   ctx.waitUntil(sendPendingLeadEmails(env).catch(()=>console.error('Lead notification retry deferred')));
@@ -47,6 +80,7 @@ export default {
  if(url.hostname.startsWith('www.')){url.hostname=url.hostname.slice(4);return Response.redirect(url.toString(),301);}
  // Old cached pages and no-JavaScript visitors post the quote form to /contact/.
  const formFallback=req.method==='POST'&&(path==='/contact'||path==='/api/submissions')&&isFormPost(req);
+ if(path.endsWith('.mp4'))return serveVideo(req,env);
  if(!path.startsWith('/api/')&&!formFallback)return env.ASSETS.fetch(req);
  if(path==='/api/resend/inbox')return handleResendInbox(req,env);
  if(!env.DB)return json({error:'Lead storage is not configured.'},503);
@@ -72,8 +106,7 @@ export default {
    const d=await formBody(req);
    if(d.website)return Response.redirect(url.origin+'/thank-you/',303);
    if(!await limit(env,'submit:'+ip,8,3600))return page('Too many requests','Please call us instead — we answer 24/7.',429);
-   const row=await saveLead(env,leadData(d));
-   scheduleLeadEmail(env,ctx,row.id);
+   await receiveLead(env,ctx,d);
    return Response.redirect(url.origin+'/thank-you/',303);
   } catch(e) {
    if(['Name and phone are required.','Enter a valid email address.','Request too large'].includes(e.message))return page('Please check the form',e.message,400);
@@ -84,10 +117,9 @@ export default {
   const d=await body(req);
   if(d.website)return json({ok:true});
   if(!await limit(env,'submit:'+ip,8,3600))return json({error:'Too many requests. Please call us instead.'},429);
-  const values=leadData(d);
-  const row=await saveLead(env,values);
-  scheduleLeadEmail(env,ctx,row.id);
-  return json({ok:true,id:row.id},201);
+  // No id means it was filtered: the sender sees the normal thank-you, and no conversion is counted.
+  const id=await receiveLead(env,ctx,d);
+  return json(id?{ok:true,id}:{ok:true},201);
  }
  if(!await authenticated(req,env))return json({error:'Please sign in.'},401);
  if(path==='/api/logout'&&req.method==='POST') {
