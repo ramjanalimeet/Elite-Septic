@@ -1235,7 +1235,7 @@ def build_author(soup, path) -> str:
 def build_contact(soup, path) -> str:
     h1 = 'Contact Elite Septic Service'
     areas = ''.join(f'<li><a href="{h}">{icon("pin")}<span><strong>{e(n)}</strong><small>{e(s)}</small></span>{icon("chevron-right")}</a></li>' for n, h, s in AREAS)
-    main = f'''<section class="hero hero--simple hero--art"{hero_style(hero_art(path))}><div class="wrap hero__in"><div class="hero__content">
+    main = f'''<section class="hero hero--simple{' hero--art' if hero_art(path) else ''}"{hero_style(hero_art(path))}><div class="wrap hero__in"><div class="hero__content">
   {breadcrumbs(path, 'Contact')}<p class="eyebrow eyebrow--light">Free estimates · 24/7 emergencies</p><h1>{h1}</h1>
   <p class="hero__lead">Septic installation, repair and inspection across Lufkin, Jasper and East Texas. Send a few details and we will call you back with a free estimate — usually the same day.</p>
 </div></div></section>

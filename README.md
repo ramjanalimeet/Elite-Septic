@@ -80,7 +80,7 @@ Afterwards bump `ASSET_VERSION` and regenerate. It loads after the page, pauses 
 
 ## Page hero images
 
-In progress: these are being replaced by original 3D scenes (`scripts/images/scene3d.py`, rendered by `make_hero_images.py` as `<name>-d-2.webp`). Until those are rendered, pages use the photo-based `-1` files described here.
+In progress: original 3D scenes (`scripts/images/scene3d.py`, rendered by `make_hero_images.py` as `<name>-d-2.webp`). A page picks up its image as soon as that file exists; until then it keeps its earlier background. The photo-based `-1` files described below are not used.
 
 `assets/hero/` holds one composed image per service, area and main page, built by `python3 scripts/images/make_hero_images.py` from the site's own job photos (subject on the right, brand green on the left, plus a portrait crop for phones). `scripts/redesign/heroes.py` maps pages to images. To change one, edit its photo or framing in the script, run it, then run the generator. Home (video), articles and legal pages do not use them.
 
