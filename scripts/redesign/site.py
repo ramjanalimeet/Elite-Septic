@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20261218'
+ASSET_VERSION = '20270101'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -220,7 +220,7 @@ SERVICE_CHOICES = [
     ('camera', 'Sewer Camera Inspection', 'What problem are you seeing, and your address'),
 ]
 NOT_SURE_CHOICE = ('Not sure — please advise', 'Describe what’s happening and we’ll figure out the rest')
-MESSAGE_PLACEHOLDER = 'Your town or address, what’s happening, and the best time to call'
+MESSAGE_PLACEHOLDER = 'Your town or address, and what’s happening'
 
 
 def _service_options(selected: str = '') -> str:
@@ -233,6 +233,10 @@ def _service_options(selected: str = '') -> str:
     return ''.join(opts)
 
 
+# When the visitor would like us to come. The same list is checked in worker.js (VISIT_TIMES).
+VISIT_TIMES = ['As soon as possible', 'This week', 'Next week', 'Just need a price']
+
+
 def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
     """Single-page lead form. Only name and phone are required, so the service dropdown
     can never stop someone from sending a request."""
@@ -241,6 +245,7 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     title = title or 'Get a free estimate'
     sub = sub or 'Fill in the form and we’ll call you back — usually the same day.'
     rows = 4 if variant == 'page' else 2
+    times = ''.join(f'<label class="when__opt"><input type="radio" name="when" value="{e(t)}"><span>{e(t)}</span></label>' for t in VISIT_TIMES)
     return f'''<form class="qf qf--{variant}" action="/api/submissions" method="post" data-quote-form novalidate>
   <div class="qf-head">
     <p class="qf-title">{e(title)}</p>
@@ -254,13 +259,14 @@ def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: s
     <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
       <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
       <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
-    <div class="field field--full"><label for="{u}-email">Email <span class="opt">(optional)</span></label>
-      <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div></div>
-    <div class="field field--full"><label for="{u}-msg">Message <span class="opt">(optional)</span></label>
+    <fieldset class="field field--full when"><legend>When should we come out?</legend><div class="when__opts">{times}</div></fieldset>
+    <div class="field field--full"><label for="{u}-msg">Address &amp; details <span class="opt">(optional)</span></label>
       <textarea id="{u}-msg" name="message" rows="{rows}" maxlength="4000" placeholder="{MESSAGE_PLACEHOLDER}"></textarea></div>
+    <details class="field field--full qf-more"><summary>{icon("mail")}Add your email <span class="opt">(optional)</span></summary>
+      <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" aria-label="Email" placeholder="you@example.com" maxlength="200"></div></details>
   </div>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-  <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Send My Request</span>{icon("arrow-right")}</button>
+  <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Book My Free Visit</span>{icon("arrow-right")}</button>
   <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We never share your details</p>
   <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
 </form>'''

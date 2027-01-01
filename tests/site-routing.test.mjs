@@ -6,6 +6,7 @@ const source = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
 const lib = name => JSON.stringify(new URL(`../lib/${name}`, import.meta.url).href);
 const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(source
   .replace("'./lib/lead-email.mjs'", lib('lead-email.mjs'))
+  .replace("'./lib/spam-filter.mjs'", lib('spam-filter.mjs'))
   .replace("'./lib/resend-inbox.mjs'", lib('resend-inbox.mjs'))).toString('base64')}`);
 const site = 'https://elitesepticservice.net';
 
@@ -17,7 +18,7 @@ function environment() {
     ASSETS: { fetch(req) { this.parent.assets.push(new URL(req.url).pathname); return new Response('asset'); } },
     DB: {
       prepare(sql) {
-        return { sql, bind(...values) { this.values = values; return this; }, async first() { return { count: 1 }; }, async all() { return { results: [] }; } };
+        return { sql, bind(...values) { this.values = values; return this; }, async first() { return { count: this.sql.includes('FROM leads') ? 0 : 1 }; }, async all() { return { results: [] }; } };
       },
       async batch(statements) {
         if (statements[0].sql.startsWith('INSERT INTO leads')) saved.push(statements[0].values);
@@ -72,4 +73,31 @@ test('form fallback rejects missing fields, foreign origins and fills nothing fr
   res = await worker.fetch(form({ name: 'Bot', phone: '1', service: 'x', website: 'spam.example' }), e, ctx);
   assert.equal(res.status, 303);
   assert.deepEqual(e.saved, []);
+});
+
+test('the chosen visit time is saved on top of the message, and unknown values are ignored', async () => {
+  const e = env();
+  const lead = { name: 'Pat Doe', phone: '(936) 555-0100', service: 'Septic Tank Repair', message: 'Slow drains' };
+  await worker.fetch(form({ ...lead, when: 'This week' }), e, ctx);
+  await worker.fetch(form({ ...lead, when: '<b>x</b>' }), e, ctx);
+  assert.deepEqual(e.saved.map(v => v[4]), ['Preferred visit: This week\n\nSlow drains', 'Slow drains']);
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const times = [...new Set([...html.matchAll(/name="when" value="([^"]+)"/g)].map(m => m[1]))];
+  assert.equal(times.length, 4);
+  for (const time of times) assert.ok(source.includes(`'${time}'`), time);
+});
+
+test('videos answer byte-range requests', async () => {
+  const e = { ASSETS: { fetch: async () => new Response('0123456789', { headers: { 'Content-Type': 'video/mp4', 'Content-Length': '10' } }) } };
+  const get = Range => worker.fetch(new Request(`${site}/assets/video/a.mp4`, { headers: Range ? { Range } : {} }), e, ctx);
+  let res = await get('bytes=0-1');
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get('Content-Range'), 'bytes 0-1/10');
+  assert.equal(await res.text(), '01');
+  assert.equal(await (await get('bytes=-3')).text(), '789');
+  assert.equal(await (await get('bytes=7-')).text(), '789');
+  assert.equal((await get('bytes=10-')).status, 416);
+  res = await get();
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Accept-Ranges'), 'bytes');
 });

@@ -61,6 +61,32 @@
   });
   addEventListener('resize', () => { if (innerWidth >= 1100 && nav?.classList.contains('is-open')) setNav(false); });
 
+  /* ---------- home hero video ----------
+     The poster image shows first; the video loads after the page, and never for visitors
+     who asked for reduced motion or data saving (they can still press play). */
+  const clip = $('[data-hero-video]');
+  if (clip) {
+    const video = $('video', clip), btn = $('[data-video-toggle]', clip), cap = $('[data-video-caption]', clip);
+    const scenes = JSON.parse(clip.dataset.scenes);
+    let wanted = !reduced && !navigator.connection?.saveData, inView = true;
+    const play = () => { if (wanted && inView && !document.hidden) video.play().catch(() => {}); else video.pause(); };
+    const sync = () => {
+      clip.classList.toggle('is-playing', !video.paused);
+      btn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    };
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    video.addEventListener('timeupdate', () => {
+      const now = scenes.filter(sc => video.currentTime >= sc[0]).pop();
+      if (now && cap.textContent !== now[1]) cap.textContent = now[1];
+    });
+    btn.addEventListener('click', () => { wanted = video.paused; inView = true; play(); });
+    document.addEventListener('visibilitychange', play);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; play(); }, {threshold: 0.2}).observe(clip);
+    else if (document.readyState === 'complete') play(); else addEventListener('load', play);
+    sync();
+  }
+
   /* ---------- article contents: collapsed on phones so the article starts sooner ---------- */
   if (innerWidth < 768) $$('[data-toc]').forEach(d => { d.open = false; });
 
@@ -83,7 +109,8 @@
     if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
     return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
   };
-  const phoneOk = v => { const d = v.replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); };
+  // Same rule as lib/spam-filter.mjs: US area codes and exchanges start with 2-9.
+  const phoneOk = v => { const d = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return /^[2-9]\d{2}[2-9]\d{6}$/.test(d); };
   const emailOk = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
   function fieldError(input, msg) {
@@ -409,7 +436,7 @@
       if (f !== phone.value) { phone.value = f; if (pos) phone.setSelectionRange(f.length, f.length); }
       if (phone.closest('.is-invalid') && phoneOk(phone.value)) fieldError(phone, '');
     });
-    phone?.addEventListener('blur', () => { if (phone.value && !phoneOk(phone.value)) fieldError(phone, 'Please enter a 10-digit phone number.'); });
+    phone?.addEventListener('blur', () => { if (phone.value && !phoneOk(phone.value)) fieldError(phone, 'Please enter a valid 10-digit US phone number.'); });
     name?.addEventListener('input', () => { if (name.value.trim()) fieldError(name, ''); });
     email?.addEventListener('blur', () => fieldError(email, emailOk(email.value.trim()) ? '' : 'That email doesn’t look right — or leave it blank.'));
 
@@ -427,7 +454,7 @@
       }
       let bad = null;
       if (!name.value.trim()) { fieldError(name, 'Please enter your name.'); bad ||= name; }
-      if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a 10-digit phone number.' : 'Please enter your phone number.'); bad ||= phone; }
+      if (!phoneOk(phone.value)) { fieldError(phone, phone.value ? 'Please enter a valid 10-digit US phone number.' : 'Please enter your phone number.'); bad ||= phone; }
       if (email && !emailOk(email.value.trim())) { const d = email.closest('details'); if (d) d.open = true; fieldError(email, 'That email doesn’t look right — or leave it blank.'); bad ||= email; }
       if (bad) { (bad.eliteFocus || bad.focus).call(bad); return; }
 
@@ -436,7 +463,9 @@
       const payload = {
         name: name.value.trim(), phone: phone.value.trim(), email: (email?.value || '').trim(),
         service: service(), message,
-        website: (fd.get('website') || '').toString()
+        when: (fd.get('when') || '').toString(),
+        website: (fd.get('website') || '').toString(),
+        elapsed: Math.round(performance.now())
       };
       const btn = $('.qf-submit', form);
       const btnLabel = btn ? $('span', btn).textContent : '';
@@ -448,7 +477,7 @@
         try { data = await res.json(); } catch (_) { /* non-JSON */ }
         if (!res.ok) throw new Error(data.error || 'server');
         success(form, payload);
-        track('generate_lead', {service: payload.service, form_location: location.pathname});
+        if (data.id) track('generate_lead', {service: payload.service, form_location: location.pathname});
       } catch (err) {
         const msg = err.message && err.message !== 'server' && err.message !== 'Failed to fetch' && !/NetworkError|Load failed/i.test(err.message)
           ? err.message : 'We couldn’t send your request just now.';

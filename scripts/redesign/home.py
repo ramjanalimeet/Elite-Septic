@@ -73,6 +73,16 @@ WHY = [
     ('clock', 'Fast response, tidy job sites', 'Same-week appointments, 24/7 emergency callouts and a crew that hauls the mess away.'),
 ]
 
+# Hero video (scripts/video/make_hero_video.py): when each scene starts, and its caption.
+HERO_SCENES = [
+    (0, 'Septic care for East Texas homes'),
+    (3.2, 'Digging and site prep'),
+    (9.5, 'New septic tank installation'),
+    (12.8, 'Pipe and drain line repair'),
+    (16.1, 'Camera inspections'),
+    (19.4, 'Septic care for East Texas homes'),
+]
+
 FAQ = [
     ('How much does a new septic system cost in Lufkin or Jasper?',
      'It depends on tank size, whether you need a conventional or aerobic system, how much drainfield your soil requires, and permit fees. '
@@ -132,7 +142,7 @@ def section_head(eyebrow: str, title: str, lead: str = '') -> str:
 def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats, home_gallery) -> str:
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     style = hero_style(bg)
-    hero = f'''<section class="hero hero--form hero--mform hero--home"{style}>
+    hero = f'''<section class="hero hero--form hero--home"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
       <p class="hero__pill">{icon("shield")}Locally owned · Licensed &amp; insured · TCEQ certified</p>
@@ -149,11 +159,15 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
       <div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
-    <div class="hero__form">{quote_form('', 'hero', 'Get a Free Estimate', 'Takes under a minute. We usually call back the same day.')}</div>
+    <figure class="hero-video" data-hero-video data-scenes="{e(json.dumps(HERO_SCENES))}">
+      <video muted loop playsinline preload="none" width="720" height="900" poster="/assets/video/hero-septic-poster.webp" aria-label="Septic installation, pipe repair and inspection work at a home"><source src="/assets/video/hero-septic.mp4" type="video/mp4"></video>
+      <button class="hero-video__toggle" type="button" data-video-toggle aria-label="Play video">{icon("play", "i i-play")}{icon("pause", "i i-pause")}</button>
+      <figcaption><span class="hero-video__tag">What we do</span><span data-video-caption>{e(HERO_SCENES[0][1])}</span></figcaption>
+    </figure>
   </div>
 </section>'''
 
-    about = f'''<section class="section section--soft"><div class="wrap"><div class="split split--media-left">
+    about = f'''<section class="section"><div class="wrap"><div class="split split--media-left">
   <div class="media media--inset">
     <figure class="figure media__main"><img src="{_img('/wp-content/uploads/2026/08/Emergency-septic-maintance-opt.webp', '1024x')}" alt="Elite Septic technician servicing a septic tank in East Texas" loading="lazy" decoding="async" width="1024" height="576"></figure>
     <figure class="figure media__inset"><img src="/wp-content/uploads/2026/08/Elite-septic-owner-opt-244x300.webp" alt="Damon Malnar, owner of Elite Septic Service" loading="lazy" decoding="async" width="244" height="300"></figure>
@@ -253,20 +267,20 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
   <div class="grid grid--3 grid--posts">{"".join(gcards)}</div>
 </div></section>'''
 
-    estimate = f'''<section class="section" id="estimate">
+    estimate = f'''<section class="section section--soft" id="estimate">
   <div class="wrap convert">
     <div class="convert__info">
-      <div class="section-head"><p class="eyebrow">Free estimate</p><h2>Get your free estimate today</h2>
+      <div class="section-head"><p class="eyebrow">Easy booking</p><h2>Book your free visit in under a minute</h2>
       <div class="prose"><p>Tell us what’s happening and we’ll call you back — usually the same day. Need help right now? Call <a href="{TEL}">{PHONE}</a>, we answer 24/7.</p></div></div>
       <ul class="convert__points">
-        <li><span>{icon("message")}</span><div><strong>1. Send a short request</strong><p>Your name, number and the service you need. It takes about a minute.</p></div></li>
+        <li><span>{icon("message")}</span><div><strong>1. Send a short request</strong><p>Your name, phone number and a day that suits you. That’s all we need.</p></div></li>
         <li><span>{icon("phone")}</span><div><strong>2. We call you back</strong><p>Usually the same day, with a ballpark and an appointment time.</p></div></li>
         <li><span>{icon("tag")}</span><div><strong>3. Flat-rate price in writing</strong><p>Agreed before any work starts. No hourly surprises.</p></div></li>
       </ul>
       <a class="call-card" href="{TEL}"><span class="call-card__ic">{icon("phone")}</span><span><small>Prefer to talk? We answer 24/7</small><strong>{PHONE}</strong></span></a>
     </div>
-    <div class="convert__form">{quote_form('', 'card', 'Request a Free Estimate', 'We’ll call you back, usually the same day.')}</div>
+    <div class="convert__form">{quote_form('', 'card', 'Book a Free Estimate', 'Only your name and phone are required. We usually call back the same day.')}</div>
   </div>
 </section>'''
 
-    return '\n'.join([hero, trust_strip(), about, home_stats(), services, home_gallery(), how, why, emergency, areas, revs, faq, guides, estimate])
+    return '\n'.join([hero, trust_strip(), estimate, about, home_stats(), services, home_gallery(), how, why, emergency, areas, revs, faq, guides])
