@@ -70,11 +70,11 @@ Nothing is deleted. Check the Spam filter in the dashboard now and then; changin
 
 ## Home hero video
 
-`assets/video/hero-septic.mp4` is a narrated 50-second loop. It autoplays muted with captions; "Play with sound" restarts it with the voice. The heading above it and the three promises below it are in `scripts/redesign/home.py`.
+`assets/video/hero-septic.mp4` is a narrated 50-second loop. It autoplays muted; "Play with sound" restarts it with the voice and captions. The heading above it and the three promises below it are in `scripts/redesign/home.py`.
 
 1. `scripts/video/make_voiceover.py` speaks the script in `NARRATION` (Kokoro, Apache-2.0, offline).
 2. `scripts/images/make_hero_images.py --film <folder>` renders the two 3D cutaways (Blender).
-3. `scripts/video/make_hero_video.py <Pexels folder> <3D folder> <voice folder>` cuts it together with titles and music, and writes the poster and `hero_scenes.json` (times and captions read by `scripts/redesign/home.py`).
+3. `scripts/video/make_hero_video.py <Pexels folder> <3D folder> <voice folder>` cuts it together with music and a closing card, and writes the poster and `hero_scenes.json` (times and captions read by `scripts/redesign/home.py`).
 
 Afterwards bump `ASSET_VERSION` and regenerate. It loads after the page, pauses off screen, and does not autoplay for visitors with reduced motion or data saving on.
 

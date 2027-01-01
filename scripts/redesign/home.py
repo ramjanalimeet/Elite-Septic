@@ -77,9 +77,9 @@ WHY = [
 HERO = json.loads((ROOT / 'scripts/video/hero_scenes.json').read_text())
 # Short promises under the hero video.
 FILM_STEPS = [
-    ('calendar', 'Free on-site visit', 'Usually within the same week'),
-    ('tag', 'One written price', 'Agreed before any work starts'),
-    ('check', 'Fixed and tested', 'Your yard left clean and tidy'),
+    ('calendar', 'Free on-site visit'),
+    ('tag', 'One written price'),
+    ('check', 'Fixed and tested'),
 ]
 
 FAQ = [
@@ -141,7 +141,7 @@ def section_head(eyebrow: str, title: str, lead: str = '') -> str:
 def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats, home_gallery) -> str:
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     style = hero_style(bg)
-    film_steps = ''.join(f'<li>{icon(i)}<strong>{t}</strong><span>{d}</span></li>' for i, t, d in FILM_STEPS)
+    film_steps = ''.join(f'<li>{icon(i)}{t}</li>' for i, t in FILM_STEPS)
     hero = f'''<section class="hero hero--home"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
@@ -160,8 +160,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <div class="film" data-hero-video data-scenes="{e(json.dumps(HERO['scenes'], ensure_ascii=False))}">
-      <div class="film__intro"><h2>Septic work done right, start to finish</h2>
-        <p>See how our crew installs, repairs and inspects septic systems.</p></div>
+      <div class="film__intro"><h2>Septic work done right, start to finish</h2></div>
       <figure class="film__screen">
         <video muted loop playsinline preload="none" width="1280" height="720" poster="/assets/video/hero-septic-poster.webp?v={ASSET_VERSION}" aria-label="Narrated tour of our septic installation, repair, inspection and emergency work"><source src="/assets/video/hero-septic.mp4?v={ASSET_VERSION}" type="video/mp4"></video>
         <figcaption data-video-caption>{e(HERO['scenes'][0][1])}</figcaption>

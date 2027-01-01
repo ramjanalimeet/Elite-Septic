@@ -32,19 +32,19 @@ W, H, FPS, FADE, RATE = 1280, 720, 30, .5, 48000
 LEAD, TAIL = .45, .4  # quiet time around each spoken line
 GOLD, INK = (244, 197, 66), (9, 30, 28)
 ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p']
-# One scene per narration line: source, move, small tag, title.
+# One scene per narration line: source and move. No text on the footage: the page has the heading and captions.
 # Check every photo for signs and phone numbers before using it: some show a wrong number, cropped out here.
 # clip: start second. photo / 3d: (centre x, centre y, zoom) at the start and at the end.
 SCENES = [
-    ('clip', '4770380', 14.0, 'East Texas', 'Your septic system\nworks every day'),
-    ('clip', '5554470', 8.6, 'Local crew', 'We know\nthis ground'),
-    ('photo', '09/septic-inspection-lufkin-tx-opt.webp', ((.5, .5, 1.0), (.46, .46, 1.14)), 'Elite Septic', 'Licensed, insured\n& Lufkin based'),
-    ('3d', 'film_install', ((.42, .5, 1.0), (.56, .56, 1.25)), 'Installation', 'New systems,\npermits handled'),
-    ('photo', '09/Sewer-line-repair-opt.webp', ((.6, 1, 1.42), (.54, 1, 1.56)), 'Repairs', 'Tanks, pipes\n& drain lines'),
-    ('3d', 'film_tank', ((.4, .5, 1.0), (.6, .62, 1.3)), 'Inspections', 'See what’s\nunderground'),
-    ('photo', '09/Septic-Inspection-for-Home-Buyers-and-Sellers-opt.webp', ((.52, .5, 1.13), (.5, .5, 1.0)), 'Flat-rate pricing', 'Your price,\nin writing'),
-    ('photo', '10/Frame-24-opt.webp', ((.45, .5, 1.0), (.56, .5, 1.1)), '24/7 emergencies', 'Day or night,\nwe answer'),
-    ('end', '4770380', 30.0, '', ''),
+    ('clip', '4770380', 14.0),
+    ('clip', '5554470', 8.6),
+    ('photo', '09/septic-inspection-lufkin-tx-opt.webp', ((.5, .5, 1.0), (.46, .46, 1.14))),
+    ('3d', 'film_install', ((.42, .5, 1.0), (.56, .56, 1.25))),
+    ('photo', '09/Sewer-line-repair-opt.webp', ((.6, 1, 1.42), (.54, 1, 1.56))),
+    ('3d', 'film_tank', ((.4, .5, 1.0), (.6, .62, 1.3))),
+    ('photo', '09/Septic-Inspection-for-Home-Buyers-and-Sellers-opt.webp', ((.52, .5, 1.13), (.5, .5, 1.0))),
+    ('photo', '10/Frame-24-opt.webp', ((.45, .5, 1.0), (.56, .5, 1.1))),
+    ('end', '4770380', 30.0),
 ]
 
 
@@ -64,30 +64,6 @@ def font(tmp, size, weight=800):
     f = ImageFont.truetype(f'{tmp}/jakarta.ttf', size)
     f.set_variation_by_axes([weight])
     return f
-
-
-def shade():
-    """Soft dark corner behind the titles."""
-    y, x = np.mgrid[0:H, 0:W]
-    a = np.clip(1.15 - np.hypot(x / (W * .72), y / (H * .8)), 0, 1) ** 1.1 * 215
-    im = Image.new('RGBA', (W, H), (*INK, 0))
-    im.putalpha(Image.fromarray(a.astype('uint8')))
-    return im
-
-
-def title_layers(tmp, tag, title):
-    """Tag and title lines as separate layers, so they can slide in one after another."""
-    out = []
-    im = Image.new('RGBA', (W, H))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((60, 62, 68, 92), 4, fill=GOLD)
-    d.text((84, 77), tag, font=font(tmp, 28, 700), fill=GOLD, anchor='lm')
-    out.append(im)
-    for i, line in enumerate(title.split('\n')):
-        im = Image.new('RGBA', (W, H))
-        ImageDraw.Draw(im).text((58, 104 + i * 78), line, font=font(tmp, 68), fill='white')
-        out.append(im)
-    return out
 
 
 def end_layers(tmp):
@@ -149,19 +125,18 @@ def build(job):
     i, secs, folders, tmp, out = job
     scene, n = SCENES[i], round(secs * FPS)
     end = scene[0] == 'end'
-    layers = end_layers(tmp) if end else title_layers(tmp, scene[3], scene[4])
-    dark = Image.new('RGBA', (W, H), (*INK, 205)) if end else shade()
+    layers = end_layers(tmp) if end else []
+    dark = Image.new('RGBA', (W, H), (*INK, 205))
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                           '-i', '-', *ENC, out], stdin=subprocess.PIPE)
     for j, f in enumerate(frames(scene, n, folders, tmp)):
         t = j / FPS
         if end:
             f = f.filter(ImageFilter.GaussianBlur(7))
-        place(f, dark, 1)
+            place(f, dark, 1)
         for k, layer in enumerate(layers):
-            # the first scene opens with its title in place: it is also the poster
-            q = 1 if i == 0 else ease((t - .3 - k * .14) / .55)
-            place(f, layer, q, 0 if end else (q - 1) * 46, (1 - q) * 26 if end else 0)
+            q = ease((t - .3 - k * .14) / .55)
+            place(f, layer, q, 0, (1 - q) * 26)
         p.stdin.write(f.tobytes())
     p.stdin.close()
     if p.wait():
