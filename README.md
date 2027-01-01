@@ -56,7 +56,7 @@ Recommended Cloudflare setting: Worker → Settings → Builds, untick **Builds 
 
 ## Contact form
 
-The contact form appears inline on every page on desktop and tablet. On phones (under 768px) only Home and Contact keep the inline form; other pages hide it (`desk-only`) and show a simple "Get a Free Estimate" button (`mobile-only`). All Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup; on `/contact/` they jump to the page form instead. The home page shows the form right under the hero (`#estimate`), because the hero itself holds the video. Name and phone come first, then "Service needed": a dropdown of the service names (Emergency first, with an icon on each row) that opens as a centred popup over a fading backdrop on every screen size. The choices live in `SERVICE_CHOICES` in `scripts/redesign/site.py`. Below it are four tap-to-choose visit times (`VISIT_TIMES`, listed in both `site.py` and `worker.js`; the choice is saved at the top of the message as "Preferred visit: …"), an optional details box and a folded optional email. Only name and phone are required: a blank choice is sent as "Not sure / something else" (the Worker does the same for no-JS posts), and "Not sure" stays pinned at the bottom of the list. Choosing Emergency shows a call-now prompt, and each choice sets a matching message prompt. `assets/site.js` also sends `form_start` and `service_selected` events so the form funnel can be measured. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. The form also works without JavaScript: the Worker accepts the native form post (also on `/contact/`, for old cached pages), saves the lead and redirects to `/thank-you/`. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
+Only `/contact/` has the form on the page. Everywhere else the Free Estimate and quote buttons (`data-quote`, optional `data-service`) open the same form in a popup: two panels on desktop, a centred card on tablets, a full-width bottom sheet on phones, with the send button always in view. Where pages used to carry a form they show a photo card with a button (`book_card` in `site.py`). On `/contact/` the buttons jump to the page form; without JavaScript they link there. It asks for two taps first: a service tile (`SERVICE_TILES` in `scripts/redesign/site.py`; the last tile also takes any service without its own tile) and a visit time (`VISIT_TIMES`, listed in both `site.py` and `worker.js`; saved at the top of the message as "Preferred visit: …"). Then name and phone, the only required fields; address, details and email are folded under "optional". A blank choice is sent as "Not sure / something else" (the Worker does the same for no-JS posts). Choosing Emergency shows a call-now prompt, and each tile sets a matching hint in the details box. `assets/site.js` also sends `form_start` and `service_selected` events so the form funnel can be measured. Service pages preselect their service, and `/contact/?service=repair` (or `installation`, `inspection`, `replacement`, `emergency`, `maintenance`, `drain`, `sewer`, `camera`) preselects one too. All forms post to `/api/submissions` and store leads in the D1 inbox. The form also works without JavaScript: the Worker accepts the native form post (also on `/contact/`, for old cached pages), saves the lead and redirects to `/thank-you/`. Online booking was removed: `/bookings/` redirects to `/contact/` through `_redirects`, keeping any `?service=` value.
 
 ### Spam filter
 
@@ -70,7 +70,19 @@ Nothing is deleted. Check the Spam filter in the dashboard now and then; changin
 
 ## Home hero video
 
-`assets/video/hero-septic.mp4` is a silent 22-second loop made by `scripts/video/make_hero_video.py` from free-to-use Pexels footage and the site's own job photos. Captions follow the scene times in `HERO_SCENES` (`scripts/redesign/home.py`). It loads after the page, pauses off screen, has a pause button, and does not autoplay for visitors with reduced motion or data saving. The Worker answers byte-range requests for `.mp4` files, which Safari needs.
+`assets/video/hero-septic.mp4` is a narrated 50-second loop. It autoplays muted with captions; "Play with sound" restarts it with the voice. The heading above it and the three promises below it are in `scripts/redesign/home.py`.
+
+1. `scripts/video/make_voiceover.py` speaks the script in `NARRATION` (Kokoro, Apache-2.0, offline).
+2. `scripts/images/make_hero_images.py --film <folder>` renders the two 3D cutaways (Blender).
+3. `scripts/video/make_hero_video.py <Pexels folder> <3D folder> <voice folder>` cuts it together with titles and music, and writes the poster and `hero_scenes.json` (times and captions read by `scripts/redesign/home.py`).
+
+Afterwards bump `ASSET_VERSION` and regenerate. It loads after the page, pauses off screen, and does not autoplay for visitors with reduced motion or data saving on.
+
+## Page hero images
+
+In progress: original 3D scenes (`scripts/images/scene3d.py`, rendered by `make_hero_images.py` as `<name>-d-2.webp`). A page picks up its image as soon as that file exists; until then it keeps its earlier background. The photo-based `-1` files described below are not used.
+
+`assets/hero/` holds one composed image per service, area and main page, built by `python3 scripts/images/make_hero_images.py` from the site's own job photos (subject on the right, brand green on the left, plus a portrait crop for phones). `scripts/redesign/heroes.py` maps pages to images. To change one, edit its photo or framing in the script, run it, then run the generator. Home (video), articles and legal pages do not use them.
 
 ## SEO and tracking
 

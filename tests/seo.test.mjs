@@ -54,3 +54,13 @@ test('quote forms post to the lead API so they still work without JavaScript', (
     for (const m of html.matchAll(/<form class="qf[^"]*" action="([^"]+)" method="post"/g)) assert.equal(m[1], '/api/submissions', url);
   }
 });
+
+test('only the contact page has an inline form; every other page books through the popup', async () => {
+  for (const [file, inline] of [['index.html', 0], ['services/septic-tank-repair/index.html', 0], ['lufkin-tx/index.html', 0], ['contact/index.html', 1]]) {
+    const html = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.equal((main.match(/data-quote-form/g) || []).length, inline, file);
+    assert.match(html, /id="quote-dialog"/, file);
+    if (!inline) assert.match(main, /data-quote[ >]/, `${file} has a button that opens the popup`);
+  }
+});
