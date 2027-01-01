@@ -62,27 +62,44 @@
   addEventListener('resize', () => { if (innerWidth >= 1100 && nav?.classList.contains('is-open')) setNav(false); });
 
   /* ---------- home hero video ----------
-     The poster image shows first; the video loads after the page, and never for visitors
-     who asked for reduced motion or data saving (they can still press play). */
-  const clip = $('[data-hero-video]');
-  if (clip) {
-    const video = $('video', clip), btn = $('[data-video-toggle]', clip), cap = $('[data-video-caption]', clip);
-    const scenes = JSON.parse(clip.dataset.scenes);
+     The poster image shows first; the video loads after the page and plays muted on a loop, but
+     never by itself for visitors who asked for reduced motion or data saving. "Play with sound"
+     starts the narration from the top; when it finishes, the muted loop takes over again. */
+  const film = $('[data-hero-video]');
+  if (film) {
+    const video = $('video', film), btn = $('[data-video-toggle]', film), cap = $('[data-video-caption]', film);
+    const sound = $('[data-video-sound]', film), label = $('[data-video-sound-label]', film), bar = $('[data-video-bar]', film);
+    const chapters = $$('[data-video-chapter]', film), scenes = JSON.parse(film.dataset.scenes);
     let wanted = !reduced && !navigator.connection?.saveData, inView = true;
     const play = () => { if (wanted && inView && !document.hidden) video.play().catch(() => {}); else video.pause(); };
     const sync = () => {
-      clip.classList.toggle('is-playing', !video.paused);
+      film.classList.toggle('is-playing', !video.paused);
+      film.classList.toggle('has-sound', !video.muted);
       btn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+      sound.setAttribute('aria-pressed', String(!video.muted));
+      label.textContent = video.muted ? 'Play with sound' : 'Sound on';
     };
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
+    const seek = t => {
+      if (video.readyState) video.currentTime = t;
+      else video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, {once: true});
+    };
+    ['play', 'pause', 'volumechange'].forEach(n => video.addEventListener(n, sync));
     video.addEventListener('timeupdate', () => {
-      const now = scenes.filter(sc => video.currentTime >= sc[0]).pop();
+      const t = video.currentTime, now = scenes.filter(sc => t >= sc[0]).pop();
       if (now && cap.textContent !== now[1]) cap.textContent = now[1];
+      if (video.duration) bar.style.transform = `scaleX(${t / video.duration})`;
+      chapters.forEach(c => c.classList.toggle('is-on', t >= +c.dataset.videoChapter - .5 && t < +c.dataset.end));
     });
+    video.addEventListener('ended', () => { video.muted = true; video.loop = true; play(); });
     btn.addEventListener('click', () => { wanted = video.paused; inView = true; play(); });
+    sound.addEventListener('click', () => {
+      video.muted = !video.muted;
+      video.loop = video.muted;
+      if (!video.muted) { seek(0); wanted = inView = true; play(); }
+    });
+    chapters.forEach(c => c.addEventListener('click', () => { seek(+c.dataset.videoChapter); wanted = inView = true; play(); }));
     document.addEventListener('visibilitychange', play);
-    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; play(); }, {threshold: 0.2}).observe(clip);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; play(); }, {threshold: 0.2}).observe(film);
     else if (document.readyState === 'complete') play(); else addEventListener('load', play);
     sync();
   }

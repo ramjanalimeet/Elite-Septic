@@ -1,0 +1,63 @@
+{
+ "seconds": 50,
+ "scenes": [
+  [
+   0.0,
+   "Out here in East Texas, your septic system works hard every single day."
+  ],
+  [
+   5.82,
+   "When it needs attention, you want a local crew that knows this ground."
+  ],
+  [
+   11.14,
+   "We’re Elite Septic: licensed, insured and based right here in Lufkin."
+  ],
+  [
+   16.51,
+   "We install new systems sized for your soil, and handle the permits."
+  ],
+  [
+   22.48,
+   "We repair tanks, pipes and drain lines."
+  ],
+  [
+   25.95,
+   "Our inspections show you exactly what’s going on underground."
+  ],
+  [
+   30.93,
+   "You get one flat-rate price, in writing, before any work begins."
+  ],
+  [
+   36.05,
+   "Emergency? A real person answers, day or night."
+  ],
+  [
+   41.01,
+   "Call or text (936) 208-3153. Your estimate is free."
+  ]
+ ],
+ "chapters": [
+  [
+   "Install",
+   17.01,
+   22.48
+  ],
+  [
+   "Repair",
+   22.98,
+   25.95
+  ],
+  [
+   "Inspect",
+   26.45,
+   30.93
+  ],
+  [
+   "Emergency",
+   36.55,
+   41.01
+  ]
+ ]
+}
