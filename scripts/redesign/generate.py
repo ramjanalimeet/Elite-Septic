@@ -19,7 +19,7 @@ from .icons import icon
 from .content_policy import RETIRED_PATHS, apply_business_copy
 from .heroes import hero_art
 from .site import contact_href, hero_style
-from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, SITE, TEL, e, footer, head,
+from .site import (AREAS, book_card, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, SITE, TEL, e, footer, head,
                    header, quote_form, trust_strip)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -183,12 +183,6 @@ def button(w: Tag) -> dict:
 
 
 PAGE = {'service': '', 'path': '/'}
-FORM_EVERYWHERE = ('/', '/contact/')
-
-
-def desk_only() -> str:
-    """Class that hides an inline form on phones for sub-pages."""
-    return '' if PAGE['path'] in FORM_EVERYWHERE else ' desk-only'
 
 
 def quote_button(label: str = 'Get a Free Estimate', service: str = '', cls: str = 'btn--primary', size: str = '') -> str:
@@ -486,10 +480,7 @@ def widget_html(w: Tag, ctx: dict, light=False) -> str:
         if w.select_one('.es-loc-card'):
             return loc_grid(w)
         if w.find('form'):
-            if ctx['path'] in FORM_EVERYWHERE:
-                return quote_form(ctx.get('service', ''))
-            return (f'<div class="desk-only">{quote_form(ctx.get("service", ""))}</div>'
-                    f'<div class="btn-row mobile-only">{quote_button(size="btn--lg")}</div>')
+            return f'<div class="btn-row">{quote_button(size="btn--lg")}</div>'
         return ''
     if t == 'elementskit-blog-posts':
         return blog_cards(w)
@@ -807,22 +798,13 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     sub_line = '10+ years serving East Texas' if has_rating else '29 reviews · Licensed &amp; insured'
     rating = (f'<div class="hero__rating"><span class="avatars"><img src="/wp-content/uploads/2026/10/elite-septic-homeowner-avatars.webp" alt="" width="134" height="38"></span>'
               f'<span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>{sub_line}</small></span></div>')
-    form = ''
-    if form_col or ctx.get('force_form'):
-        title = 'Get a free estimate'
-        sub = 'Flat-rate quote. Usually a same-day call-back.'
-        if form_col:
-            hs = [heading_tag(x)[1] for x in kids(form_col) if wtype(x) == 'heading']
-            ts = [text(x) for x in kids(form_col) if wtype(x) == 'text-editor']
-            title = hs[0] if hs else title
-            sub = ts[0] if ts else sub
-        inner = quote_form(ctx.get('service', ''), 'hero', title, sub)
-        form = f'<div class="hero__form{desk_only()}">{inner}</div>'
     style = hero_style(bg)
     crumbs = breadcrumbs(ctx['path'], short_title(ctx['path'], h1))
+    if btns and not any('estimate' in b['label'].lower() or 'quote' in b['label'].lower() or '/contact' in b['href'] for b in btns):
+        btns.insert(0, {'href': '/contact/', 'label': 'Get a Free Estimate'})  # every hero can open the booking popup
     btn_html = buttons_html(btns, light=True) if btns else buttons_html(
         [{'href': '/contact/', 'label': 'Get a Free Estimate'}, {'href': TEL, 'label': f'Call {PHONE}'}], light=True)
-    return f'''<section class="hero{" hero--art" if bg and bg.startswith("/assets/hero/") else ""}{" hero--form" if form else ""}{" hero--mform" if form and not desk_only() else ""}"{style}>
+    return f'''<section class="hero{" hero--art" if bg and bg.startswith("/assets/hero/") else ""}"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
       {crumbs}
@@ -832,7 +814,6 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
       {btn_html}
       {rating}
     </div>
-    {form}
   </div>
 </section>'''
 
@@ -929,14 +910,13 @@ def render_form_section(sec: Tag, ctx) -> str:
     <div class="convert__info">
       {head_html or '<div class="section-head"><p class="eyebrow">Book your service</p><h2>Get your septic sorted — fast</h2></div>'}
       <ul class="convert__points">
-        <li><span>{icon("message")}</span><div><strong>1. Tell us what’s happening</strong><p>Fill in the short form or give us a call. It takes about a minute.</p></div></li>
+        <li><span>{icon("message")}</span><div><strong>1. Tell us what’s happening</strong><p>Send a short request or give us a call. It takes about a minute.</p></div></li>
         <li><span>{icon("phone")}</span><div><strong>2. We call you back</strong><p>Usually the same day, with a ballpark and an appointment time.</p></div></li>
         <li><span>{icon("tag")}</span><div><strong>3. Flat-rate price in writing</strong><p>Agreed before any work starts. No hourly surprises.</p></div></li>
       </ul>
-      {f'<div class="btn-row mobile-only">{quote_button(size="btn--lg")}</div>' if desk_only() else ''}
       <a class="call-card" href="{TEL}"><span class="call-card__ic">{icon("phone")}</span><span><small>Prefer to talk? We answer 24/7</small><strong>{PHONE}</strong></span></a>
     </div>
-    <div class="convert__form{desk_only()}">{quote_form(ctx.get("service", ""), "card", title)}</div>
+    {book_card(quote_button("Book My Free Visit", size="btn--lg btn--block"), title)}
   </div>
 </section>'''
 
@@ -1171,8 +1151,7 @@ def build_post(soup, path) -> str:
 <div class="wrap post-layout">
   <article class="post prose prose--article">{article_html}{author}{nxt_html}</article>
   <aside class="post-aside"><div class="post-aside__sticky">
-    <div class="desk-only">{quote_form('', 'card', 'Need help with your septic?', 'Free estimate from a local, licensed crew.')}</div>
-    <div class="est-box mobile-only"><p class="qf-title">Need help with your septic?</p><p class="qf-sub">Free estimate from a local, licensed crew.</p>{quote_button(size='btn--lg btn--block')}</div>
+    <div class="est-box"><p class="qf-title">Need help with your septic?</p><p class="qf-sub">Free estimate from a local, licensed crew.</p>{quote_button(size='btn--lg btn--block')}</div>
     <a class="call-card" href="{TEL}"><span class="call-card__ic">{icon("phone")}</span><span><small>Emergency? We answer 24/7</small><strong>{PHONE}</strong></span></a>
   </div></aside>
 </div>
@@ -1262,7 +1241,7 @@ def build_contact(soup, path) -> str:
 </div></div></section>
 <section class="section section--overlap">
   <div class="wrap contact-layout">
-    <div class="contact-layout__form">{quote_form('', 'page', 'Request a free quote', 'Fill in the form below and a local tech will call you back — usually the same day. Fields marked * are required.')}</div>
+    <div class="contact-layout__form">{quote_form('', 'page', 'Book your free visit', 'Tap what you need and leave your number. A local tech usually calls back the same day.')}</div>
     <aside class="contact-layout__info">
       <a class="contact-tile contact-tile--primary" href="{TEL}"><span class="contact-tile__ic">{icon("phone")}</span><span><small>Prefer to talk? Call or text 24/7</small><strong>{PHONE}</strong><em>Fastest for emergencies</em></span></a>
       <div class="next-steps"><p class="next-steps__title">What happens next</p>

@@ -13,7 +13,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from .icons import icon
-from .site import ASSET_VERSION, PHONE, TEL, e, hero_style, quote_form, trust_strip
+from .site import ASSET_VERSION, PHONE, TEL, e, book_card, hero_style, trust_strip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -142,7 +142,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     style = hero_style(bg)
     film_steps = ''.join(f'<li>{icon(i)}<strong>{t}</strong><span>{d}</span></li>' for i, t, d in FILM_STEPS)
-    hero = f'''<section class="hero hero--form hero--home"{style}>
+    hero = f'''<section class="hero hero--home"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
       <p class="hero__pill">{icon("shield")}Locally owned · Licensed &amp; insured · TCEQ certified</p>
@@ -286,7 +286,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
       </ul>
       <a class="call-card" href="{TEL}"><span class="call-card__ic">{icon("phone")}</span><span><small>Prefer to talk? We answer 24/7</small><strong>{PHONE}</strong></span></a>
     </div>
-    <div class="convert__form">{quote_form('', 'card', 'Book a Free Estimate', 'Only your name and phone are required. We usually call back the same day.')}</div>
+    {book_card(quote_button('Book My Free Visit', size='btn--lg btn--block'))}
   </div>
 </section>'''
 

@@ -28,7 +28,7 @@ EMAIL = 'elitesepticser@gmail.com'
 FACEBOOK = 'https://www.facebook.com/profile.php?id=61576970316690'
 INSTAGRAM = 'https://www.instagram.com/elitesepticservice'
 GOOGLE_PROFILE = 'https://maps.app.goo.gl/yjvHR4GtMCmZ8pCSA'
-ASSET_VERSION = '20270105'
+ASSET_VERSION = '20270107'
 SITE = 'https://elitesepticservice.net'
 # Google tag carried over from the WordPress site (Site Kit). Feeds Analytics and
 # the generate_lead / phone-click conversions sent from assets/site.js.
@@ -208,67 +208,72 @@ _uid = [0]
 
 # Service dropdown: the plain service names, emergency first. Each choice also sets a
 # matching prompt for the message box.
-SERVICE_CHOICES = [
-    ('emergency', 'Emergency — I need help now', 'What’s happening right now, and your address'),
-    ('maintenance', 'Septic System Maintenance', 'When was the system last serviced? Your town or address'),
-    ('repair', 'Septic Tank Repair', 'What are you noticing, and since when? Your town or address'),
-    ('inspection', 'Septic Tank Inspection', 'Property address, and a closing date if you have one'),
-    ('installation', 'Septic Tank Installation', 'Where is the property, and is it a new build?'),
-    ('replacement', 'Septic System Replacement', 'Roughly how old is the system, what’s going wrong, and your town'),
-    ('drain', 'Drain Cleaning', 'Which drains, and since when? Your town or address'),
-    ('sewer', 'Sewer Line Repair', 'What are you seeing, and your town or address'),
-    ('camera', 'Sewer Camera Inspection', 'What problem are you seeing, and your address'),
+# Booking form tiles: service key, tile label, icon, and the hint shown in the details box.
+# The last tile also takes any service without its own tile (from a service page or ?service=).
+SERVICE_TILES = [
+    ('repair', 'Repair', 'wrench', 'What are you noticing, and since when? Your town or address'),
+    ('installation', 'New system', 'home', 'Where is the property, and is it a new build?'),
+    ('inspection', 'Inspection', 'search', 'Property address, and a closing date if you have one'),
+    ('maintenance', 'Maintenance', 'calendar', 'When was the system last serviced? Your town or address'),
+    ('replacement', 'Replacement', 'refresh', 'Roughly how old is the system, what’s going wrong, and your town'),
+    ('drain', 'Drain cleaning', 'droplet', 'Which drains, and since when? Your town or address'),
+    ('emergency', 'Emergency', 'alert', 'What’s happening right now, and your address'),
+    ('', 'Something else', 'message', 'Describe what’s happening and we’ll figure out the rest'),
 ]
-NOT_SURE_CHOICE = ('Not sure — please advise', 'Describe what’s happening and we’ll figure out the rest')
 MESSAGE_PLACEHOLDER = 'Your town or address, and what’s happening'
 
 
-def _service_options(selected: str = '') -> str:
-    def opt(value, label, msg):
-        sel = ' selected' if value == selected else ''
-        return f'<option value="{e(value)}" data-msg="{e(msg)}"{sel}>{e(label)}</option>'
-    opts = ['<option value=""{}>Choose a service…</option>'.format('' if selected else ' selected')]
-    opts += [opt(SERVICE_BY_KEY[k], label, msg) for k, label, msg in SERVICE_CHOICES]
-    opts.append(opt(NOT_SURE, *NOT_SURE_CHOICE))
-    return ''.join(opts)
+def _service_tiles(selected: str = '') -> str:
+    own = {SERVICE_BY_KEY[k] for k, *_ in SERVICE_TILES if k}
+    out = []
+    for key, label, ic, msg in SERVICE_TILES:
+        value = SERVICE_BY_KEY[key] if key else NOT_SURE
+        if not key and selected and selected not in own:
+            value = label = selected
+        out.append(f'<label class="pick{" pick--urgent" if key == "emergency" else ""}"><input type="radio" name="service" value="{e(value)}" data-msg="{e(msg)}"'
+                   f'{" checked" if value == selected else ""}{"" if key else " data-other"}><span>{icon(ic)}<b>{e(label)}</b></span></label>')
+    return ''.join(out)
 
 
 # When the visitor would like us to come. The same list is checked in worker.js (VISIT_TIMES).
 VISIT_TIMES = ['As soon as possible', 'This week', 'Next week', 'Just need a price']
+VISIT_LABELS = {'As soon as possible': 'ASAP', 'Just need a price': 'Just a price'}
 
 
 def quote_form(service: str = '', variant: str = 'card', title: str = '', sub: str = '') -> str:
-    """Single-page lead form. Only name and phone are required, so the service dropdown
-    can never stop someone from sending a request."""
+    """Booking form: two tap choices, then name and phone. Only name and phone are required,
+    so nothing else can stop someone from sending a request."""
     _uid[0] += 1
     u = f'q{_uid[0]}'
     title = title or 'Get a free estimate'
-    sub = sub or 'Fill in the form and we’ll call you back — usually the same day.'
-    rows = 4 if variant == 'page' else 2
-    times = ''.join(f'<label class="when__opt"><input type="radio" name="when" value="{e(t)}"><span>{e(t)}</span></label>' for t in VISIT_TIMES)
+    sub = sub or 'Leave your name and number. We usually call back the same day.'
+    times = ''.join(f'<label class="pick"><input type="radio" name="when" value="{e(t)}"><span>{e(VISIT_LABELS.get(t, t))}</span></label>' for t in VISIT_TIMES)
     return f'''<form class="qf qf--{variant}" action="/api/submissions" method="post" data-quote-form novalidate>
   <div class="qf-head">
     <p class="qf-title">{e(title)}</p>
     <p class="qf-sub">{e(sub)}</p>
+    <p class="qf-rating"><span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>5.0 from 29 Google reviews</p>
   </div>
+  <div class="qf-body">
+  <fieldset class="field need"><legend>What do you need help with?</legend><div class="need__opts">{_service_tiles(service)}</div>
+    <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></fieldset>
+  <fieldset class="field when"><legend>When should we come out?</legend><div class="when__opts">{times}</div></fieldset>
   <div class="qf-grid">
     <div class="field"><label for="{u}-name">Full name <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("user")}<input id="{u}-name" name="name" type="text" autocomplete="name" required placeholder="Your name" maxlength="120"></div></div>
     <div class="field"><label for="{u}-phone">Phone number <span class="req" aria-hidden="true">*</span></label>
       <div class="input-ic">{icon("phone")}<input id="{u}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(936) 555-0123" maxlength="20"></div></div>
-    <div class="field field--full field--service"><label for="{u}-service">Service needed</label>
-      <div class="input-ic select">{icon("tag")}<select id="{u}-service" name="service">{_service_options(service)}</select></div>
-      <p class="qf-urgent" data-urgent hidden>{icon("alert")}<span><strong>Sewage backing up?</strong> Call <a href="{TEL}">{PHONE}</a> for the fastest help, day or night. Or send this form and we’ll call you right back.</span></p></div>
-    <fieldset class="field field--full when"><legend>When should we come out?</legend><div class="when__opts">{times}</div></fieldset>
-    <div class="field field--full"><label for="{u}-msg">Address &amp; details <span class="opt">(optional)</span></label>
-      <textarea id="{u}-msg" name="message" rows="{rows}" maxlength="4000" placeholder="{MESSAGE_PLACEHOLDER}"></textarea></div>
-    <details class="field field--full qf-more"><summary>{icon("mail")}Add your email <span class="opt">(optional)</span></summary>
-      <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" aria-label="Email" placeholder="you@example.com" maxlength="200"></div></details>
   </div>
+  <details class="qf-more"><summary>{icon("plus")}<span>Add address or email <span class="opt">(optional)</span></span></summary><div class="qf-more__in">
+    <div class="field"><label for="{u}-msg">Address &amp; details</label>
+      <textarea id="{u}-msg" name="message" rows="3" maxlength="4000" placeholder="{MESSAGE_PLACEHOLDER}"></textarea></div>
+    <div class="field"><label for="{u}-email">Email</label>
+      <div class="input-ic">{icon("mail")}<input id="{u}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="200"></div></div></div></details>
   <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-  <button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Book My Free Visit</span>{icon("arrow-right")}</button>
-  <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We never share your details</p>
   <div class="qf-status" role="status" aria-live="polite" tabindex="-1"></div>
+  <div class="qf-foot"><button class="btn btn--primary btn--block btn--lg qf-submit" type="submit"><span>Book My Free Visit</span>{icon("arrow-right")}</button>
+  <p class="qf-assure">{icon("lock")}Free &amp; no obligation · We never share your details</p></div>
+  </div>
 </form>'''
 
 
@@ -281,12 +286,12 @@ def contact_href(service: str = '') -> str:
 
 
 def quote_dialog() -> str:
-    return f'''<dialog class="quote-dialog" id="quote-dialog" aria-labelledby="quote-dialog-title">
+    return f'''<dialog class="quote-dialog" id="quote-dialog" aria-label="Book a free visit">
   <div class="quote-dialog__panel">
     <button class="quote-dialog__close" type="button" data-close aria-label="Close">{icon("x")}</button>
     <div class="quote-dialog__aside">
-      <p class="eyebrow eyebrow--light" id="quote-dialog-title">Free estimate</p>
-      <p class="quote-dialog__lead">Local septic pros. Flat-rate prices in writing.</p>
+      <div class="quote-dialog__photo" aria-hidden="true"></div>
+      <p class="quote-dialog__lead">A local crew, a price in writing, no surprises</p>
       <ul class="ticks ticks--light">
         <li>{icon("check")}Call-back usually the same day</li>
         <li>{icon("check")}Licensed &amp; insured, TCEQ licensed</li>
@@ -294,9 +299,17 @@ def quote_dialog() -> str:
       </ul>
       <a class="quote-dialog__call" href="{TEL}">{icon("phone")}<span><small>Emergency? Call 24/7</small>{PHONE}</span></a>
     </div>
-    {quote_form(variant="dialog", title="Get your free estimate", sub="Fill this in and a local tech will call you back.")}
+    {quote_form(variant="dialog", title="Book your free visit", sub="Takes under a minute. We usually call back the same day.")}
   </div>
 </dialog>'''
+
+
+def book_card(button: str, title: str = 'Book your free visit') -> str:
+    """Photo card with one button that opens the booking popup."""
+    return f'''<div class="book-card"><img src="/wp-content/uploads/2026/09/Septic-Inspection-for-Home-Buyers-and-Sellers-opt-768x432.webp" alt="Septic technician going over a job with two homeowners" loading="lazy" decoding="async" width="768" height="432">
+  <div class="book-card__body"><h3>{e(title)}</h3><p>Pick a service, leave your number, and a local tech calls you back, usually the same day.</p>
+    <p class="qf-rating"><span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>5.0 from 29 Google reviews</p>
+    {button}<p class="qf-assure">{icon("lock")}Free &amp; no obligation · Takes under a minute</p></div></div>'''
 
 
 def trust_strip() -> str:
