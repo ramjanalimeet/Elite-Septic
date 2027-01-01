@@ -46,8 +46,6 @@ SCENES = [
     ('photo', '10/Frame-24-opt.webp', ((.45, .5, 1.0), (.56, .5, 1.1)), '24/7 emergencies', 'Day or night,\nwe answer'),
     ('end', '4770380', 30.0, '', ''),
 ]
-# Chapter buttons under the video: label and the scene they jump to.
-CHAPTERS = [('Install', 3), ('Repair', 4), ('Inspect', 5), ('Emergency', 7)]
 
 
 def ease(t):
@@ -245,11 +243,7 @@ def main(clips, film, voice):
         # The poster is the first frame, so playback starts without a jump.
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-frames:v', '1', f'{tmp}/p.png'], check=True)
         Image.open(f'{tmp}/p.png').save(out / 'hero-septic-poster.webp', quality=78, method=6)
-        for label, i in CHAPTERS:  # chapter thumbnails, without the burned-in title
-            f = list(frames(SCENES[i], 3, (clips, film), tmp))[2 if SCENES[i][0] == '3d' else 0]
-            f.resize((320, 180), Image.LANCZOS).save(out / f'chapter-{label.lower()}.webp', quality=74, method=6)
-    data = {'seconds': round(total), 'scenes': [[round(float(s), 2), c] for s, (_, c) in zip(starts, NARRATION)],
-            'chapters': [[label, round(float(starts[i]) + FADE, 2), round(float(starts[i + 1]), 2)] for label, i in CHAPTERS]}
+    data = {'seconds': round(total), 'scenes': [[round(float(s), 2), c] for s, (_, c) in zip(starts, NARRATION)]}
     Path(__file__).with_name('hero_scenes.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
     print(data)
 

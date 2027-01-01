@@ -69,7 +69,7 @@
   if (film) {
     const video = $('video', film), btn = $('[data-video-toggle]', film), cap = $('[data-video-caption]', film);
     const sound = $('[data-video-sound]', film), label = $('[data-video-sound-label]', film), bar = $('[data-video-bar]', film);
-    const chapters = $$('[data-video-chapter]', film), scenes = JSON.parse(film.dataset.scenes);
+    const scenes = JSON.parse(film.dataset.scenes);
     let wanted = !reduced && !navigator.connection?.saveData, inView = true;
     const play = () => { if (wanted && inView && !document.hidden) video.play().catch(() => {}); else video.pause(); };
     const sync = () => {
@@ -79,25 +79,19 @@
       sound.setAttribute('aria-pressed', String(!video.muted));
       label.textContent = video.muted ? 'Play with sound' : 'Sound on';
     };
-    const seek = t => {
-      if (video.readyState) video.currentTime = t;
-      else video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, {once: true});
-    };
     ['play', 'pause', 'volumechange'].forEach(n => video.addEventListener(n, sync));
     video.addEventListener('timeupdate', () => {
       const t = video.currentTime, now = scenes.filter(sc => t >= sc[0]).pop();
       if (now && cap.textContent !== now[1]) cap.textContent = now[1];
       if (video.duration) bar.style.transform = `scaleX(${t / video.duration})`;
-      chapters.forEach(c => c.classList.toggle('is-on', t >= +c.dataset.videoChapter - .5 && t < +c.dataset.end));
     });
     video.addEventListener('ended', () => { video.muted = true; video.loop = true; play(); });
     btn.addEventListener('click', () => { wanted = video.paused; inView = true; play(); });
     sound.addEventListener('click', () => {
       video.muted = !video.muted;
       video.loop = video.muted;
-      if (!video.muted) { seek(0); wanted = inView = true; play(); }
+      if (!video.muted) { if (video.readyState) video.currentTime = 0; wanted = inView = true; play(); }
     });
-    chapters.forEach(c => c.addEventListener('click', () => { seek(+c.dataset.videoChapter); wanted = inView = true; play(); }));
     document.addEventListener('visibilitychange', play);
     if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; play(); }, {threshold: 0.2}).observe(film);
     else if (document.readyState === 'complete') play(); else addEventListener('load', play);

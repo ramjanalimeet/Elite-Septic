@@ -75,6 +75,12 @@ WHY = [
 
 # Hero video: scene times, captions and chapters are written by scripts/video/make_hero_video.py.
 HERO = json.loads((ROOT / 'scripts/video/hero_scenes.json').read_text())
+# Short promises under the hero video.
+FILM_STEPS = [
+    ('calendar', 'Free on-site visit', 'Usually within the same week'),
+    ('tag', 'One written price', 'Agreed before any work starts'),
+    ('check', 'Fixed and tested', 'Your yard left clean and tidy'),
+]
 
 FAQ = [
     ('How much does a new septic system cost in Lufkin or Jasper?',
@@ -135,9 +141,7 @@ def section_head(eyebrow: str, title: str, lead: str = '') -> str:
 def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats, home_gallery) -> str:
     stars = f'<span class="stars" role="img" aria-label="5 stars">{icon("star") * 5}</span>'
     style = hero_style(bg)
-    chapters = ''.join(
-        f'<button type="button" data-video-chapter="{start}" data-end="{end}"><img src="/assets/video/chapter-{label.lower()}.webp?v={ASSET_VERSION}" alt="" '
-        f'width="320" height="180" decoding="async"><span>{e(label)}</span></button>' for label, start, end in HERO['chapters'])
+    film_steps = ''.join(f'<li>{icon(i)}<strong>{t}</strong><span>{d}</span></li>' for i, t, d in FILM_STEPS)
     hero = f'''<section class="hero hero--form hero--home"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
@@ -156,15 +160,16 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <div class="film" data-hero-video data-scenes="{e(json.dumps(HERO['scenes'], ensure_ascii=False))}">
-      <div class="film__head"><p class="film__title">See how we work<small>{HERO['seconds']}-second tour</small></p>
-        <button class="film__sound" type="button" data-video-sound aria-pressed="false">{icon("volume-off", "i i-off")}{icon("volume", "i i-on")}<span data-video-sound-label>Play with sound</span></button></div>
+      <div class="film__intro"><h2>Septic work done right, start to finish</h2>
+        <p>See how our crew installs, repairs and inspects septic systems.</p></div>
       <figure class="film__screen">
         <video muted loop playsinline preload="none" width="1280" height="720" poster="/assets/video/hero-septic-poster.webp?v={ASSET_VERSION}" aria-label="Narrated tour of our septic installation, repair, inspection and emergency work"><source src="/assets/video/hero-septic.mp4?v={ASSET_VERSION}" type="video/mp4"></video>
         <figcaption data-video-caption>{e(HERO['scenes'][0][1])}</figcaption>
         <button class="film__toggle" type="button" data-video-toggle aria-label="Play video">{icon("play", "i i-play")}{icon("pause", "i i-pause")}</button>
+        <button class="film__sound" type="button" data-video-sound aria-pressed="false">{icon("volume-off", "i i-off")}{icon("volume", "i i-on")}<span data-video-sound-label>Play with sound</span></button>
         <span class="film__bar" aria-hidden="true"><i data-video-bar></i></span>
       </figure>
-      <div class="film__chapters" role="group" aria-label="Jump to a part of the video">{chapters}</div>
+      <ul class="film__steps">{film_steps}</ul>
     </div>
   </div>
 </section>'''
