@@ -72,6 +72,10 @@ Nothing is deleted. Check the Spam filter in the dashboard now and then; changin
 
 `assets/video/hero-septic.mp4` is a silent 22-second loop made by `scripts/video/make_hero_video.py` from free-to-use Pexels footage and the site's own job photos. Captions follow the scene times in `HERO_SCENES` (`scripts/redesign/home.py`). It loads after the page, pauses off screen, has a pause button, and does not autoplay for visitors with reduced motion or data saving. The Worker answers byte-range requests for `.mp4` files, which Safari needs.
 
+## Page hero images
+
+`assets/hero/` holds one composed image per service, area and main page, built by `python3 scripts/images/make_hero_images.py` from the site's own job photos (subject on the right, brand green on the left, plus a portrait crop for phones). `scripts/redesign/heroes.py` maps pages to images. To change one, edit its photo or framing in the script, run it, then run the generator. Home (video), articles and legal pages do not use them.
+
 ## SEO and tracking
 
 - The generator writes `sitemap.xml` (indexable pages only), `robots.txt` and `favicon.ico`, and makes canonical, Open Graph and JSON-LD URLs absolute. Thin meta descriptions get a fallback built from the page title.

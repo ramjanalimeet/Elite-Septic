@@ -1103,3 +1103,12 @@ html.dd-sheet-open{overflow:hidden}
 .qf-more summary::-webkit-details-marker{display:none}
 .qf-more summary .i{width:16px;height:16px;color:var(--leaf)}
 .qf-more[open] summary{margin-bottom:6px}
+
+/* ---------- composed hero images: subject on the right, headline on brand green ---------- */
+@media(min-width:980px){
+  .hero--art::before{background-position:right 22%}
+  .hero--art::after{background:url(/assets/hero/contours.svg) left center/auto 130% no-repeat,linear-gradient(90deg,rgba(15,43,41,.97) 0%,rgba(15,43,41,.93) 42%,rgba(15,43,41,.72) 54%,rgba(15,43,41,.12) 74%,rgba(15,43,41,.05) 100%)}
+  .hero--art:not(.hero--form) .hero__content{max-width:590px}
+  .hero--art:not(.hero--form):not(.hero--simple) .hero__in{min-height:440px}
+}
+@media(max-width:979px){.hero--art::after{background:url(/assets/hero/contours.svg) left center/auto 120% no-repeat,linear-gradient(180deg,rgba(9,30,28,.84) 0%,rgba(9,30,28,.8) 60%,rgba(9,30,28,.62) 100%)}}

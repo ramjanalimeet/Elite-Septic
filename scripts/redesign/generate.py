@@ -17,6 +17,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from .icons import icon
 from .content_policy import RETIRED_PATHS, apply_business_copy
+from .heroes import hero_art
 from .site import contact_href, hero_style
 from .site import (AREAS, NOT_SURE, PHONE, SERVICE_BY_KEY, SERVICE_BY_SLUG, SERVICES, SITE, TEL, e, footer, head,
                    header, quote_form, trust_strip)
@@ -821,7 +822,7 @@ def render_hero(sec: Tag, ctx: dict, bg: str | None) -> str:
     crumbs = breadcrumbs(ctx['path'], short_title(ctx['path'], h1))
     btn_html = buttons_html(btns, light=True) if btns else buttons_html(
         [{'href': '/contact/', 'label': 'Get a Free Estimate'}, {'href': TEL, 'label': f'Call {PHONE}'}], light=True)
-    return f'''<section class="hero{" hero--form" if form else ""}{" hero--mform" if form and not desk_only() else ""}"{style}>
+    return f'''<section class="hero{" hero--art" if bg and bg.startswith("/assets/hero/") else ""}{" hero--form" if form else ""}{" hero--mform" if form and not desk_only() else ""}"{style}>
   <div class="wrap hero__in">
     <div class="hero__content">
       {crumbs}
@@ -1065,7 +1066,7 @@ def page_shell(soup, path, main_html, preload=None, final=None, head_html=None) 
 def build_elementor(soup, path) -> str:
     root = soup.select_one('[data-elementor-type="wp-page"], [data-elementor-type="wp-post"]')
     sections = [s for s in kids(root) if is_container(s)]
-    bg = hero_image(str(soup))
+    bg = hero_art(path) or hero_image(str(soup))
     ctx = {'path': path, 'service': ''}
     slug = path.strip('/').split('/')[-1]
     if slug in SERVICE_BY_SLUG:
@@ -1180,7 +1181,8 @@ def build_post(soup, path) -> str:
 
 
 def simple_hero(path: str, h1: str, lead: str = '', eyebrow: str = '') -> str:
-    return f'''<section class="hero hero--simple"><div class="wrap hero__in"><div class="hero__content">
+    art = hero_art(path)
+    return f'''<section class="hero hero--simple{" hero--art" if art else ""}"{hero_style(art)}><div class="wrap hero__in"><div class="hero__content">
     {breadcrumbs(path, h1)}{f'<p class="eyebrow eyebrow--light">{e(eyebrow)}</p>' if eyebrow else ''}<h1>{e(h1)}</h1>{f'<p class="hero__lead">{e(lead)}</p>' if lead else ''}
   </div></div></section>'''
 
@@ -1254,7 +1256,7 @@ def build_author(soup, path) -> str:
 def build_contact(soup, path) -> str:
     h1 = 'Contact Elite Septic Service'
     areas = ''.join(f'<li><a href="{h}">{icon("pin")}<span><strong>{e(n)}</strong><small>{e(s)}</small></span>{icon("chevron-right")}</a></li>' for n, h, s in AREAS)
-    main = f'''<section class="hero hero--simple"><div class="wrap hero__in"><div class="hero__content">
+    main = f'''<section class="hero hero--simple hero--art"{hero_style(hero_art(path))}><div class="wrap hero__in"><div class="hero__content">
   {breadcrumbs(path, 'Contact')}<p class="eyebrow eyebrow--light">Free estimates · 24/7 emergencies</p><h1>{h1}</h1>
   <p class="hero__lead">Septic installation, repair and inspection across Lufkin, Jasper and East Texas. Send a few details and we will call you back with a free estimate — usually the same day.</p>
 </div></div></section>
