@@ -19,23 +19,25 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 PHOTOS = ROOT / 'wp-content/uploads/2026'
-W, H, FPS, FADE = 720, 900, 30, 0.5
+W, H, FPS, FADE = 1280, 720, 30, 0.5
 ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-r', str(FPS)]
 # The last scene is the lead-in to the first one, so the loop point is invisible.
 SCENES = [
-    ('clip', '4770380', 14.0, 3.5, 0.50, 'eq=saturation=1.05'),
-    ('clip', '5554470', 9.0, 3.9, 0.28, 'eq=saturation=1.02'),
-    ('clip', '4376245', 6.0, 3.4, 0.42, 'eq=brightness=0.06:contrast=1.08:saturation=1.1'),
+    # clip, start, seconds, crop (ffmpeg, before scaling to 16:9), colour
+    ('clip', '4770380', 14.0, 3.5, 'null', 'eq=saturation=1.05'),
+    ('clip', '5554470', 9.0, 3.9, 'null', 'eq=saturation=1.02'),
+    ('clip', '4376245', 6.0, 3.4, 'crop=1280:720:0:300',  # keeps street signs out of frame
+     'eq=brightness=0.06:contrast=1.08:saturation=1.1'),
     # photo, seconds, (centre x, centre y, zoom) at the start and at the end
-    ('photo', '07/Elite-septic-installation-opt.webp', 3.8, (.36, .5, 1.02), (.62, .5, 1.08)),
-    ('photo', '10/Septic-Installation-at-a-Rural-Home-2-opt.webp', 3.8, (.55, .5, 1.0), (.60, .52, 1.16)),
-    ('photo', '10/Technician-Diagnosing-Septic-Access-Riser-new-opt.webp', 3.8, (.62, .5, 1.14), (.60, .5, 1.0)),
-    ('clip', '4770380', 11.0, 3.0, 0.50, 'eq=saturation=1.05'),
+    ('photo', '07/Elite-septic-installation-opt.webp', 3.8, (.44, .46, 1.14), (.56, .5, 1.14)),
+    ('photo', '10/Septic-Installation-at-a-Rural-Home-2-opt.webp', 3.8, (.50, .5, 1.0), (.54, .5, 1.14)),
+    ('photo', '10/Technician-Diagnosing-Septic-Access-Riser-new-opt.webp', 3.8, (.56, .52, 1.16), (.5, .5, 1.0)),
+    ('clip', '4770380', 11.0, 3.0, 'null', 'eq=saturation=1.05'),
 ]
 
 
-def clip(src, start, secs, cx, grade, out):
-    vf = (f"scale=-2:{H}:flags=lanczos,crop={W}:{H}:(iw-{W})*{cx}:0,fps={FPS},{grade},format=yuv420p")
+def clip(src, start, secs, crop, grade, out):
+    vf = (f"{crop},scale={W}:{H}:flags=lanczos,fps={FPS},{grade},format=yuv420p")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-t', str(secs), '-i', src, '-vf', vf, '-an', *ENC, out], check=True)
 
 
@@ -48,7 +50,7 @@ def photo(src, secs, a, b, out):
     for i in range(n):
         t = i / (n - 1)
         cx, cy, z = (a[k] + (b[k] - a[k]) * t for k in range(3))
-        ch = ih / z
+        ch = min(ih, iw * H / W) / z
         cw = ch * W / H
         x = min(max(cx * iw - cw / 2, 0), iw - cw)  # sub-pixel crop keeps the move smooth
         y = min(max(cy * ih - ch / 2, 0), ih - ch)
@@ -81,7 +83,7 @@ def main(clips):
         inputs = [x for p in parts for x in ('-i', p)]
         video = out / 'hero-septic.mp4'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(graph), '-map', last, '-an', '-c:v', 'libx264',
-                        '-preset', 'slow', '-crf', '30', '-maxrate', '1100k', '-bufsize', '2200k', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+                        '-preset', 'slow', '-crf', '30', '-maxrate', '1300k', '-bufsize', '2600k', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
                         '-g', '60', '-movflags', '+faststart', str(video)], check=True)
         # The poster is the first frame, so playback starts without a jump.
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-frames:v', '1', f'{tmp}/p.png'], check=True)

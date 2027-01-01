@@ -1073,7 +1073,7 @@ html.dd-sheet-open{overflow:hidden}
 .toc__details[open]>summary{margin-bottom:10px!important}
 
 /* ---------- home hero video ---------- */
-.hero-video{position:relative;width:100%;max-width:400px;margin:0;justify-self:end;aspect-ratio:4/5;border-radius:var(--radius-lg);overflow:hidden;background:var(--ink-2);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px -20px rgba(0,0,0,.65)}
+.hero-video{position:relative;width:100%;margin:0;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--ink-2);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px -20px rgba(0,0,0,.65)}
 .hero-video video{display:block;width:100%;height:100%;object-fit:cover}
 .hero-video::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(0deg,rgba(7,24,22,.88),transparent);pointer-events:none}
 .hero-video figcaption{position:absolute;z-index:1;left:20px;right:76px;bottom:20px;color:#fff;font:700 1.12rem/1.3 var(--head)}
@@ -1085,8 +1085,8 @@ html.dd-sheet-open{overflow:hidden}
 .hero-video .i-play{fill:currentColor}
 .hero-video .i-pause,.hero-video.is-playing .i-play{display:none}
 .hero-video.is-playing .i-pause{display:block}
-@media(max-width:979px){.hero-video{max-width:none;justify-self:stretch;aspect-ratio:16/10}}
-@media(max-width:599px){.hero-video{aspect-ratio:1/1}}
+@media(min-width:980px){.hero--home .hero__in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,3vw,44px)}}
+@media(max-width:599px){.hero-video{border-radius:var(--radius)}.hero-video figcaption{left:16px;bottom:14px;font-size:1rem}.hero-video__toggle{right:12px;bottom:12px;width:44px;height:44px}}
 @media print{.hero-video{display:none}}
 
 /* ---------- booking form: visit time and optional email ---------- */

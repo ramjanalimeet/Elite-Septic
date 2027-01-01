@@ -13,7 +13,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from .icons import icon
-from .site import PHONE, TEL, e, hero_style, quote_form, trust_strip
+from .site import ASSET_VERSION, PHONE, TEL, e, hero_style, quote_form, trust_strip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -160,7 +160,7 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
         <span class="hero__rating-text"><span class="hero__rating-top">{stars}<strong>5.0 on Google</strong></span><small>Trusted by East Texas homeowners for 10+ years</small></span></div>
     </div>
     <figure class="hero-video" data-hero-video data-scenes="{e(json.dumps(HERO_SCENES))}">
-      <video muted loop playsinline preload="none" width="720" height="900" poster="/assets/video/hero-septic-poster.webp" aria-label="Septic installation, pipe repair and inspection work at a home"><source src="/assets/video/hero-septic.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" width="1280" height="720" poster="/assets/video/hero-septic-poster.webp?v={ASSET_VERSION}" aria-label="Septic installation, pipe repair and inspection work at a home"><source src="/assets/video/hero-septic.mp4?v={ASSET_VERSION}" type="video/mp4"></video>
       <button class="hero-video__toggle" type="button" data-video-toggle aria-label="Play video">{icon("play", "i i-play")}{icon("pause", "i i-pause")}</button>
       <figcaption><span class="hero-video__tag">What we do</span><span data-video-caption>{e(HERO_SCENES[0][1])}</span></figcaption>
     </figure>
