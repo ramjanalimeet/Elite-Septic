@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 sys.path.insert(0, str(Path(__file__).parent))
 from make_voiceover import NARRATION  # noqa: E402
@@ -35,6 +35,7 @@ ENC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv4
 # One scene per narration line: source and move. No text on the footage: the page has the heading and captions.
 # Check every photo for signs and phone numbers before using it: some show a wrong number, cropped out here.
 # clip: start second. photo / 3d: (centre x, centre y, zoom) at the start and at the end.
+THUMBNAIL = '09/septic-inspection-lufkin-tx-opt.webp'
 SCENES = [
     ('clip', '4770380', 14.0),
     ('clip', '5554470', 8.6),
@@ -215,9 +216,9 @@ def main(clips, film, voice):
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '31', '-maxrate', '950k', '-bufsize', '1900k', '-profile:v', 'high',
                         '-pix_fmt', 'yuv420p', '-g', '60', '-c:a', 'aac', '-b:a', '96k', '-ar', str(RATE), '-ac', '1',
                         '-movflags', '+faststart', str(video)], check=True)
-        # The poster is the first frame, so playback starts without a jump.
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-frames:v', '1', f'{tmp}/p.png'], check=True)
-        Image.open(f'{tmp}/p.png').save(out / 'hero-septic-poster.webp', quality=78, method=6)
+    # The thumbnail behind the play button: our truck, the Lufkin sign and a tank being checked.
+    photo = Image.open(ROOT / 'wp-content/uploads/2026' / THUMBNAIL).convert('RGB')
+    ImageOps.fit(photo, (W, H), Image.LANCZOS).save(out / 'hero-septic-poster.webp', quality=80, method=6)
     data = {'seconds': round(total), 'scenes': [[round(float(s), 2), c] for s, (_, c) in zip(starts, NARRATION)]}
     Path(__file__).with_name('hero_scenes.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
     print(data)
