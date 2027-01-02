@@ -64,3 +64,11 @@ test('only the contact page has an inline form; every other page books through t
     if (!inline) assert.match(main, /data-quote[ >]/, `${file} has a button that opens the popup`);
   }
 });
+
+test('the home video waits for a click', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const video = html.match(/<video[^>]*>/)[0];
+  assert.doesNotMatch(video, /autoplay/);
+  assert.match(video, /preload="none"/);
+  assert.match(html, /data-video-start/);
+});

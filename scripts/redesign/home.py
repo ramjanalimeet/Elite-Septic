@@ -162,10 +162,11 @@ def build_home_main(bg: str | None, reviews_html: str, quote_button, home_stats,
     <div class="film" data-hero-video data-scenes="{e(json.dumps(HERO['scenes'], ensure_ascii=False))}">
       <div class="film__intro"><h2>Septic work done right, start to finish</h2></div>
       <figure class="film__screen">
-        <video muted loop playsinline preload="none" width="1280" height="720" poster="/assets/video/hero-septic-poster.webp?v={ASSET_VERSION}" aria-label="Narrated tour of our septic installation, repair, inspection and emergency work"><source src="/assets/video/hero-septic.mp4?v={ASSET_VERSION}" type="video/mp4"></video>
+        <video playsinline preload="none" width="1280" height="720" poster="/assets/video/hero-septic-poster.webp?v={ASSET_VERSION}" aria-label="Narrated tour of our septic installation, repair, inspection and emergency work"><source src="/assets/video/hero-septic.mp4?v={ASSET_VERSION}" type="video/mp4"></video>
         <figcaption data-video-caption>{e(HERO['scenes'][0][1])}</figcaption>
+        <button class="film__cover" type="button" data-video-start aria-label="Play the video with sound"><span class="film__play">{icon("play", "i i-play")}</span><span class="film__tag">Watch how we work <b>{HERO['seconds'] // 60}:{HERO['seconds'] % 60:02d}</b></span></button>
         <button class="film__toggle" type="button" data-video-toggle aria-label="Play video">{icon("play", "i i-play")}{icon("pause", "i i-pause")}</button>
-        <button class="film__sound" type="button" data-video-sound aria-pressed="false">{icon("volume-off", "i i-off")}{icon("volume", "i i-on")}<span data-video-sound-label>Play with sound</span></button>
+        <button class="film__sound" type="button" data-video-sound>{icon("volume-off", "i i-off")}{icon("volume", "i i-on")}<span data-video-sound-label>Sound on</span></button>
         <span class="film__bar" aria-hidden="true"><i data-video-bar></i></span>
       </figure>
       <ul class="film__steps">{film_steps}</ul>
